@@ -1,0 +1,137 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "cosmos-layout.schema.json",
+    "title": "Cosmos layout file",
+    "description": "modules/*/*/view/<area>/{layout,page_layout}/*.json and themes/<area>/*/*/[<Vendor_Module>/]{layout,page_layout}/*.json",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {"type": "string"},
+        "description": {"type": "string"},
+        "layout": {"type": "string", "description": "Page layout: page_layout/<name>.json. The last file that sets it wins."},
+        "update": {"type": "array", "items": {"type": "string"}, "description": "Handles loaded before this file."},
+        "head": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "title": {"type": "string"},
+                "css": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+                "scripts": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+                "meta": {"type": "object", "additionalProperties": {"type": "string"}},
+                "remove": {"type": "array", "items": {"type": "string"}}
+            }
+        },
+        "body": {"type": "object", "additionalProperties": false, "properties": {"class": {"type": "string"}}},
+        "structure": {"type": "array", "items": {"$ref": "#/$defs/element"}, "description": "Root-level elements."},
+        "into": {
+            "type": "object",
+            "description": "Elements added to an existing container or block (by name).",
+            "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/element"}}
+        },
+        "set": {
+            "type": "object",
+            "description": "Changes to existing elements (by name). Arguments are merged.",
+            "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "html": {"$ref": "#/$defs/html"},
+                    "class": {"type": "string"},
+                    "template": {"type": "string"},
+                    "component": {"type": "string"},
+                    "segment": {"$ref": "#/$defs/segment"},
+                    "args": {"$ref": "#/$defs/args"},
+                    "before": {"type": "string"},
+                    "after": {"type": "string"},
+                    "display": {"type": "boolean"},
+                    "ifconfig": {"type": "string"},
+                    "acl": {"type": "string"},
+                    "label": {"type": "string"}
+                }
+            }
+        },
+        "move": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["element", "to"],
+                "properties": {
+                    "element": {"type": "string"},
+                    "to": {"type": "string"},
+                    "as": {"type": "string"},
+                    "before": {"type": "string"},
+                    "after": {"type": "string"}
+                }
+            }
+        },
+        "remove": {"type": "array", "items": {"type": "string"}}
+    },
+    "$defs": {
+        "asset": {
+            "oneOf": [
+                {"type": "string"},
+                {"type": "object", "required": ["src"], "properties": {"src": {"type": "string"}}, "additionalProperties": {"type": ["string", "boolean"]}}
+            ]
+        },
+        "html": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"tag": {"type": "string"}, "class": {"type": "string"}, "id": {"type": "string"}}
+        },
+        "args": {
+            "type": "object",
+            "description": "Plain JSON values, or markers: {\"$t\"}, {\"$object\"}, {\"$config\"}, {\"$url\", \"params\"}."
+        },
+        "segment": {
+            "type": "object",
+            "description": "Shown only to these customer segments: {\"customer_group\": [\"wholesale\"]}. \"\" is the default value.",
+            "additionalProperties": {"type": "array", "items": {"type": "string"}}
+        },
+        "position": {
+            "type": "string",
+            "description": "Sibling name, or \"-\" for first (before) / last (after)."
+        },
+        "element": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "required": ["container"],
+                    "additionalProperties": false,
+                    "properties": {
+                        "container": {"type": "string"},
+                        "html": {"$ref": "#/$defs/html"},
+                        "label": {"type": "string"},
+                        "as": {"type": "string"},
+                        "before": {"$ref": "#/$defs/position"},
+                        "after": {"$ref": "#/$defs/position"},
+                        "renderEmpty": {"type": "boolean"},
+                        "segment": {"$ref": "#/$defs/segment"},
+                        "display": {"type": "boolean"},
+                        "children": {"type": "array", "items": {"$ref": "#/$defs/element"}}
+                    }
+                },
+                {
+                    "type": "object",
+                    "required": ["block"],
+                    "additionalProperties": false,
+                    "properties": {
+                        "block": {"type": "string"},
+                        "class": {"type": "string", "description": "Block class; defaults to Cosmos\\Framework\\View\\Element\\Template."},
+                        "template": {"type": "string", "description": "Vendor_Module::path/to/template (without .blade.php)."},
+                        "component": {"type": "string", "description": "Vendor_Module::Name of a React component (react renderer)."},
+                        "segment": {"$ref": "#/$defs/segment"},
+                        "args": {"$ref": "#/$defs/args"},
+                        "as": {"type": "string"},
+                        "before": {"$ref": "#/$defs/position"},
+                        "after": {"$ref": "#/$defs/position"},
+                        "ifconfig": {"type": "string"},
+                        "acl": {"type": "string"},
+                        "display": {"type": "boolean"},
+                        "children": {"type": "array", "items": {"$ref": "#/$defs/element"}}
+                    }
+                }
+            ]
+        }
+    }
+}

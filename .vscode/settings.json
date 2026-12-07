@@ -1,0 +1,8 @@
+{
+    "json.schemas": [
+        {
+            "fileMatch": ["/modules/*/*/view/*/layout/*.json", "/modules/*/*/view/*/page_layout/*.json", "/themes/**/layout/*.json", "/themes/**/page_layout/*.json"],
+            "url": "./src/Framework/View/Layout/layout.schema.json"
+        }
+    ]
+}
