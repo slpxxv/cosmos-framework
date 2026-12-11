@@ -1,0 +1,32 @@
+{
+    "update": ["acme_shared"],
+    "into": {
+        "content": [
+            {
+                "block": "hello",
+                "template": "Acme_Ui::hello",
+                "args": {"greeting": "Hello", "count": 3, "tags": {"a": "x"}},
+                "children": [
+                    {
+                        "block": "hello.extra",
+                        "class": "Cosmos\\Framework\\View\\Element\\Text",
+                        "as": "extra",
+                        "args": {"text": "EXTRA"}
+                    }
+                ]
+            },
+            {
+                "block": "first",
+                "class": "Cosmos\\Framework\\View\\Element\\Text",
+                "before": "-",
+                "args": {"text": "[first]"}
+            },
+            {
+                "block": "removed",
+                "class": "Cosmos\\Framework\\View\\Element\\Text",
+                "args": {"text": "[removed]"}
+            }
+        ]
+    },
+    "remove": ["removed"]
+}

@@ -1,0 +1,1 @@
+{ "name": "Acme_Blog", "version": "1.2.0", "sequence": ["Acme_Shop", "Acme_Base"] }

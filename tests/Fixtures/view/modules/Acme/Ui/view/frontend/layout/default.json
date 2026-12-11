@@ -1,0 +1,5 @@
+{
+    "layout": "simple",
+    "head": {"title": "Default title", "css": ["Acme_Ui::css/site.css"]},
+    "into": {"header": [{"block": "logo", "template": "Acme_Ui::logo"}]}
+}

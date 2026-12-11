@@ -1,0 +1,11 @@
+{
+    "structure": [
+        {
+            "container": "root",
+            "children": [
+                {"container": "header", "html": {"tag": "header"}},
+                {"container": "content", "html": {"tag": "main", "class": "content"}}
+            ]
+        }
+    ]
+}

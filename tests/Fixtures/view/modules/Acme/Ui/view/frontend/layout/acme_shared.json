@@ -1,0 +1,12 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "shared",
+                "class": "Cosmos\\Framework\\View\\Element\\Text",
+                "after": "-",
+                "args": {"text": "[shared]"}
+            }
+        ]
+    }
+}
