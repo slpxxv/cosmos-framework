@@ -1,0 +1,26 @@
+{
+    "structure": [
+        {
+            "container": "root",
+            "children": [
+                {
+                    "container": "page.wrapper",
+                    "html": {"tag": "div", "class": "page-wrapper"},
+                    "children": [
+                        {
+                            "container": "main",
+                            "html": {"tag": "main", "class": "page-main", "id": "main"},
+                            "children": [
+                                {"container": "page.messages"},
+                                {
+                                    "container": "content",
+                                    "html": {"tag": "div", "class": "content"}
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

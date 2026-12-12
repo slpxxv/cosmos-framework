@@ -1,0 +1,15 @@
+:root {
+    --bg: #f4f2ee;
+    --fg: #14161b;
+    --muted: #6a6e77;
+    --line: #d9d4ca;
+    --link: #0c6e64;
+    --font: 'IBM Plex Sans', system-ui, sans-serif;
+    --serif: 'IBM Plex Serif', Georgia, serif;
+}
+.page-header { background: #14161b; color: #fff; border: 0; }
+.page-header a { color: #fff; }
+.logo { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; letter-spacing: .01em; }
+.logo::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .5em; border-radius: 50%; background: var(--link); vertical-align: .08em; }
+.footer__orbit { display: flex; justify-content: space-between; padding: 1.5rem 0; color: var(--muted); font-size: .8125rem; }
+.footer__orbit code { font-size: .75rem; }

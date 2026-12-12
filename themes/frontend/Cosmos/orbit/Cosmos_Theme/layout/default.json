@@ -1,0 +1,8 @@
+{
+    "head": {
+        "css": [
+            "css/orbit.css",
+            {"src": "https://fonts.bunny.net/css?family=ibm-plex-sans:400,500|ibm-plex-serif:400,400i&display=swap", "media": "print", "onload": "this.media='all'"}
+        ]
+    }
+}

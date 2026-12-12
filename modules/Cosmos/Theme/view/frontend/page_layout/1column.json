@@ -1,0 +1,21 @@
+{
+    "update": ["empty"],
+    "into": {
+        "page.wrapper": [
+            {
+                "container": "header",
+                "html": {"tag": "header", "class": "page-header"},
+                "before": "-"
+            },
+            {
+                "container": "footer",
+                "html": {"tag": "footer", "class": "page-footer"},
+                "after": "-"
+            }
+        ],
+        "main": [
+            {"container": "content.top", "before": "content"},
+            {"container": "content.bottom", "after": "content"}
+        ]
+    }
+}

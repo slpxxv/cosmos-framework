@@ -1,0 +1,7 @@
+{
+    "update": ["1column"],
+    "into": {
+        "main": [{"container": "sidebar", "html": {"tag": "aside", "class": "sidebar"}, "before": "-"}]
+    },
+    "set": {"main": {"html": {"class": "page-main page-main--sidebar"}}}
+}
