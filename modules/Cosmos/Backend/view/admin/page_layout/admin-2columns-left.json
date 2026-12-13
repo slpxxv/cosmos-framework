@@ -1,0 +1,7 @@
+{
+    "update": ["admin-1column"],
+    "set": {"columns": {"html": {"class": "page-columns page-columns--sidebar"}}},
+    "into": {
+        "columns": [{"container": "sidebar", "html": {"tag": "aside", "class": "page-sidebar"}, "before": "-"}]
+    }
+}

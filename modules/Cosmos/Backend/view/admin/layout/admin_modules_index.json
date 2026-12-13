@@ -1,0 +1,11 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "modules.list",
+                "class": "Cosmos\\Backend\\UI\\Block\\ModuleList",
+                "template": "Cosmos_Backend::system/modules"
+            }
+        ]
+    }
+}

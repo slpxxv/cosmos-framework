@@ -1,0 +1,62 @@
+{
+    "description": "Admin shell: navigation sidebar (workspace, menu, account) and the page (topbar with breadcrumbs and search, heading with title and page.actions, messages, main).",
+    "structure": [
+        {
+            "container": "root",
+            "children": [
+                {
+                    "container": "admin.wrapper",
+                    "html": {"tag": "div", "class": "shell"},
+                    "children": [
+                        {
+                            "container": "navigation",
+                            "html": {"tag": "aside", "class": "shell__nav", "id": "shell-nav"},
+                            "children": [
+                                {"container": "navigation.top", "html": {"tag": "div", "class": "shell__nav-top"}},
+                                {"container": "navigation.menu", "html": {"tag": "div", "class": "shell__nav-menu"}},
+                                {"container": "navigation.bottom", "html": {"tag": "div", "class": "shell__nav-bottom"}}
+                            ]
+                        },
+                        {
+                            "container": "page.wrapper",
+                            "html": {"tag": "div", "class": "shell__page"},
+                            "children": [
+                                {
+                                    "container": "topbar",
+                                    "html": {"tag": "header", "class": "topbar"},
+                                    "children": [
+                                        {"container": "topbar.start", "html": {"tag": "div", "class": "topbar__start"}},
+                                        {"container": "topbar.end", "html": {"tag": "div", "class": "topbar__end"}}
+                                    ]
+                                },
+                                {
+                                    "container": "page.heading",
+                                    "html": {"tag": "div", "class": "heading"},
+                                    "children": [
+                                        {"container": "page.title.container", "html": {"tag": "div", "class": "heading__text"}},
+                                        {"container": "page.actions", "html": {"tag": "div", "class": "heading__actions"}}
+                                    ]
+                                },
+                                {"container": "page.messages", "html": {"tag": "div", "class": "messages"}},
+                                {
+                                    "container": "main",
+                                    "html": {"tag": "main", "class": "page-main", "id": "main"},
+                                    "children": [
+                                        {"container": "content.top"},
+                                        {
+                                            "container": "columns",
+                                            "html": {"tag": "div", "class": "page-columns"},
+                                            "children": [{"container": "content", "html": {"tag": "div", "class": "page-content"}}]
+                                        },
+                                        {"container": "content.bottom"}
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {"container": "before.body.end"}
+            ]
+        }
+    ]
+}

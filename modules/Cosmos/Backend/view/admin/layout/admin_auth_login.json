@@ -1,0 +1,13 @@
+{
+    "layout": "admin-empty",
+    "body": {"class": "admin-login"},
+    "into": {
+        "content": [
+            {
+                "block": "login.form",
+                "template": "Cosmos_Backend::auth/login",
+                "args": {"site_name": {"$config": "general/site/name"}}
+            }
+        ]
+    }
+}

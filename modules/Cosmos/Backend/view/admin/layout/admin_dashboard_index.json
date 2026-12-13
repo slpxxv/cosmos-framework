@@ -1,0 +1,34 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "dashboard.overview",
+                "class": "Cosmos\\Backend\\UI\\Block\\Dashboard\\Overview",
+                "template": "Cosmos_Backend::dashboard/overview"
+            },
+            {
+                "container": "dashboard.grid",
+                "html": {"tag": "div", "class": "dashboard-grid"},
+                "children": [
+                    {
+                        "container": "dashboard.primary",
+                        "html": {"tag": "div", "class": "dashboard-grid__primary"},
+                        "renderEmpty": true
+                    },
+                    {
+                        "container": "dashboard.secondary",
+                        "html": {"tag": "div", "class": "dashboard-grid__secondary"},
+                        "children": [
+                            {
+                                "block": "dashboard.system",
+                                "class": "Cosmos\\Backend\\UI\\Block\\Dashboard\\SystemInfo",
+                                "template": "Cosmos_Backend::dashboard/system",
+                                "after": "-"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "cache.flush",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {"$t": "Flush all"},
+                    "route": "admin.cache.flush",
+                    "method": "POST",
+                    "confirm": {"$t": "Flush every cache type? Pages will be slower until caches warm up."}
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "cache.types",
+                "class": "Cosmos\\Backend\\UI\\Block\\CacheTypes",
+                "template": "Cosmos_Backend::system/cache"
+            }
+        ]
+    }
+}

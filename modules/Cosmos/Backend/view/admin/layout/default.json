@@ -1,0 +1,43 @@
+{
+    "layout": "admin-1column",
+    "head": {
+        "title": "Admin",
+        "meta": {"robots": "noindex, nofollow"},
+        "css": ["Cosmos_Backend::css/admin.css"],
+        "scripts": [{"src": "Cosmos_Backend::js/admin.js", "defer": true}]
+    },
+    "body": {"class": "admin-area"},
+    "into": {
+        "navigation.top": [
+            {
+                "block": "workspace",
+                "template": "Cosmos_Backend::page/workspace",
+                "args": {"site_name": {"$config": "general/site/name"}}
+            }
+        ],
+        "navigation.menu": [
+            {"block": "menu", "class": "Cosmos\\Backend\\UI\\Block\\Menu", "template": "Cosmos_Backend::page/menu"}
+        ],
+        "navigation.bottom": [
+            {"block": "account", "class": "Cosmos\\Backend\\UI\\Block\\UserMenu", "template": "Cosmos_Backend::page/account"}
+        ],
+        "topbar.start": [
+            {"block": "breadcrumbs", "class": "Cosmos\\Backend\\UI\\Block\\Breadcrumbs", "template": "Cosmos_Backend::page/breadcrumbs"}
+        ],
+        "topbar.end": [
+            {"block": "search", "template": "Cosmos_Backend::page/search"}
+        ],
+        "page.title.container": [
+            {"block": "page.title", "class": "Cosmos\\Backend\\UI\\Block\\PageTitle", "template": "Cosmos_Backend::page/title"}
+        ],
+        "page.messages": [
+            {"block": "messages", "class": "Cosmos\\Backend\\UI\\Block\\Messages", "template": "Cosmos_Backend::page/messages"}
+        ],
+        "before.body.end": [
+            {"block": "icons", "template": "Cosmos_Backend::page/icons"},
+            {"block": "confirm.dialog", "template": "Cosmos_Backend::widget/confirm"},
+            {"block": "palette", "template": "Cosmos_Backend::widget/palette"},
+            {"block": "unsaved.bar", "template": "Cosmos_Backend::widget/unsaved"}
+        ]
+    }
+}

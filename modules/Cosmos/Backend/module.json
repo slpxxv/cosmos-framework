@@ -1,0 +1,11 @@
+{
+    "name": "Cosmos_Backend",
+    "version": "1.0.0",
+    "description": "Administration area: authentication, menu, page shell, messages and dashboard.",
+    "sequence": [
+        "Cosmos_Theme"
+    ],
+    "providers": [
+        "Cosmos\\Backend\\Infrastructure\\Provider\\BackendServiceProvider"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "structure": [
+        {
+            "container": "root",
+            "children": [
+                {"container": "content", "html": {"tag": "main", "class": "page-bare"}},
+                {"container": "before.body.end"}
+            ]
+        }
+    ]
+}
