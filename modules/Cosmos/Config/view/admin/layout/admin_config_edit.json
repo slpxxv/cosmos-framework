@@ -1,0 +1,18 @@
+{
+    "head": {"css": ["Cosmos_Config::css/settings.css"]},
+    "into": {
+        "page.actions": [
+            {
+                "block": "config.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Save settings"}, "variant": "primary", "form": "config-form"}
+            }
+        ],
+        "content.top": [
+            {"block": "config.tabs", "class": "Cosmos\\Config\\UI\\Block\\Tabs", "template": "Cosmos_Config::tabs"}
+        ],
+        "content": [
+            {"block": "config.form", "class": "Cosmos\\Config\\UI\\Block\\Form", "template": "Cosmos_Config::form"}
+        ]
+    }
+}
