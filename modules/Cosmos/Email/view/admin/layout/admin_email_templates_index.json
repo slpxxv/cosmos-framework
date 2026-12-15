@@ -1,0 +1,10 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "email.list",
+                "template": "Cosmos_Email::list"
+            }
+        ]
+    }
+}

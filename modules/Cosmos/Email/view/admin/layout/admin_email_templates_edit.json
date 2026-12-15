@@ -1,0 +1,58 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "email.back",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Back"
+                    },
+                    "variant": "ghost",
+                    "route": "admin.email-templates.index"
+                }
+            },
+            {
+                "block": "email.test",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Send test to me"
+                    },
+                    "method": "POST"
+                }
+            },
+            {
+                "block": "email.reset",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Restore original"
+                    },
+                    "variant": "danger",
+                    "method": "DELETE",
+                    "confirm": {
+                        "$t": "Discard your text?"
+                    }
+                }
+            },
+            {
+                "block": "email.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Save"
+                    },
+                    "variant": "primary",
+                    "form": "email-form"
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "email.form",
+                "template": "Cosmos_Email::form"
+            }
+        ]
+    }
+}

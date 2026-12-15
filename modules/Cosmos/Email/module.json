@@ -1,0 +1,6 @@
+{
+    "name": "Cosmos_Email",
+    "version": "1.0.0",
+    "description": "E-mail templates: themable files, editable in the administration.",
+    "sequence": ["Cosmos_Theme", "Cosmos_Backend"]
+}
