@@ -1,0 +1,11 @@
+{
+    "into": {
+        "login.form": [
+            {
+                "block": "login.forgot",
+                "as": "links",
+                "template": "Cosmos_User::password/link"
+            }
+        ]
+    }
+}

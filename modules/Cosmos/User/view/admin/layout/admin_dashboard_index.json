@@ -1,0 +1,13 @@
+{
+    "into": {
+        "dashboard.primary": [
+            {
+                "block": "dashboard.sign_ins",
+                "class": "Cosmos\\User\\UI\\Block\\RecentSignIns",
+                "template": "Cosmos_User::dashboard/sign-ins",
+                "acl": "Cosmos_User::users_manage",
+                "args": {"limit": 6}
+            }
+        ]
+    }
+}

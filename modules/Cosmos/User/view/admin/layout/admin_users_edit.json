@@ -1,0 +1,39 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "user.back",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Back"}, "variant": "ghost", "route": "admin.users.index"}
+            },
+            {
+                "block": "user.delete",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {"$t": "Delete"},
+                    "variant": "danger",
+                    "method": "DELETE",
+                    "confirm": {"$t": "Delete this user? This cannot be undone."}
+                }
+            },
+            {
+                "block": "user.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Save"}, "variant": "primary", "form": "user-form"}
+            }
+        ],
+        "content": [
+            {
+                "block": "user.form",
+                "template": "Cosmos_User::user/form",
+                "children": [
+                    {
+                        "block": "user.form.verify",
+                        "template": "Cosmos_User::verify",
+                        "as": "verify"
+                    }
+                ]
+            }
+        ]
+    }
+}

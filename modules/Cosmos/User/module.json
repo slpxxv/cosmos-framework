@@ -1,0 +1,13 @@
+{
+    "name": "Cosmos_User",
+    "version": "1.0.0",
+    "description": "Admin users, roles and ACL.",
+    "sequence": [
+        "Cosmos_Backend",
+        "Cosmos_Config",
+        "Cosmos_Email"
+    ],
+    "providers": [
+        "Cosmos\\User\\Infrastructure\\Provider\\UserServiceProvider"
+    ]
+}

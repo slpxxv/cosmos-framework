@@ -1,0 +1,22 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "roles.add",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {"$t": "Add role"},
+                    "variant": "primary",
+                    "route": "admin.roles.create"
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "roles.grid",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Grid",
+                "args": {"grid": {"$object": "Cosmos\\User\\UI\\Grid\\RolesGrid"}}
+            }
+        ]
+    }
+}

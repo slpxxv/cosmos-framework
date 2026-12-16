@@ -1,0 +1,22 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "users.add",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {"$t": "Add user"},
+                    "variant": "primary",
+                    "route": "admin.users.create"
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "users.grid",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Grid",
+                "args": {"grid": {"$object": "Cosmos\\User\\UI\\Grid\\UsersGrid"}}
+            }
+        ]
+    }
+}

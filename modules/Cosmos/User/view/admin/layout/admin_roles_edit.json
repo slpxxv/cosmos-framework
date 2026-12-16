@@ -1,0 +1,45 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "role.back",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Back"}, "variant": "ghost", "route": "admin.roles.index"}
+            },
+            {
+                "block": "role.delete",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {"$t": "Delete"},
+                    "variant": "danger",
+                    "method": "DELETE",
+                    "confirm": {"$t": "Delete this role? This cannot be undone."}
+                }
+            },
+            {
+                "block": "role.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Save"}, "variant": "primary", "form": "role-form"}
+            }
+        ],
+        "content": [
+            {
+                "block": "role.form",
+                "template": "Cosmos_User::role/form",
+                "children": [
+                    {
+                        "block": "role.form.tree",
+                        "class": "Cosmos\\User\\UI\\Block\\AclTreeBlock",
+                        "template": "Cosmos_User::role/tree",
+                        "as": "tree"
+                    },
+                    {
+                        "block": "role.form.verify",
+                        "template": "Cosmos_User::verify",
+                        "as": "verify"
+                    }
+                ]
+            }
+        ]
+    }
+}
