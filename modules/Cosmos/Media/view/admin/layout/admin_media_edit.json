@@ -1,0 +1,57 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "media.back",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Back"
+                    },
+                    "variant": "ghost",
+                    "route": "admin.media.index"
+                }
+            },
+            {
+                "block": "media.delete",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Delete"
+                    },
+                    "variant": "danger",
+                    "method": "DELETE",
+                    "confirm": {
+                        "$t": "Delete this file? Pages using it will lose it."
+                    }
+                }
+            },
+            {
+                "block": "media.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Save"
+                    },
+                    "variant": "primary",
+                    "form": "media-form"
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "media.form",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Form",
+                "args": {
+                    "form": {
+                        "$object": "Cosmos\\Media\\UI\\Form\\MediaForm"
+                    }
+                }
+            },
+            {
+                "block": "media.preview",
+                "template": "Cosmos_Media::preview"
+            }
+        ]
+    }
+}

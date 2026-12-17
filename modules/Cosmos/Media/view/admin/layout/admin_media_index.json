@@ -1,0 +1,19 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "media.upload",
+                "template": "Cosmos_Media::upload"
+            },
+            {
+                "block": "media.grid",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Grid",
+                "args": {
+                    "grid": {
+                        "$object": "Cosmos\\Media\\UI\\Grid\\MediaGrid"
+                    }
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Cosmos_Media",
+    "version": "1.0.0",
+    "description": "Uploaded files, the media library and resized images.",
+    "sequence": ["Cosmos_Theme", "Cosmos_Backend", "Cosmos_User"]
+}
