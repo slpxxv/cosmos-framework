@@ -1,0 +1,53 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "rewrite.back",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Back"
+                    },
+                    "variant": "ghost",
+                    "route": "admin.url-rewrites.index"
+                }
+            },
+            {
+                "block": "rewrite.delete",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Delete"
+                    },
+                    "variant": "danger",
+                    "method": "DELETE",
+                    "confirm": {
+                        "$t": "Delete this URL? This cannot be undone."
+                    }
+                }
+            },
+            {
+                "block": "rewrite.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Save"
+                    },
+                    "variant": "primary",
+                    "form": "rewrite-form"
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "rewrite.form",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Form",
+                "args": {
+                    "form": {
+                        "$object": "Cosmos\\UrlRewrite\\UI\\Form\\UrlRewriteForm"
+                    }
+                }
+            }
+        ]
+    }
+}

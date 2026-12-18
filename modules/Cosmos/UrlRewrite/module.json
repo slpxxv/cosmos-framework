@@ -1,0 +1,6 @@
+{
+    "name": "Cosmos_UrlRewrite",
+    "version": "1.0.0",
+    "description": "Friendly URLs for entities of any module, and redirects.",
+    "sequence": ["Cosmos_Theme", "Cosmos_Backend", "Cosmos_User"]
+}

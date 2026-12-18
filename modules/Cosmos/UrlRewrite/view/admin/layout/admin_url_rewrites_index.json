@@ -1,0 +1,28 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "rewrites.add",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {
+                        "$t": "Add redirect"
+                    },
+                    "variant": "primary",
+                    "route": "admin.url-rewrites.create"
+                }
+            }
+        ],
+        "content": [
+            {
+                "block": "rewrites.grid",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Grid",
+                "args": {
+                    "grid": {
+                        "$object": "Cosmos\\UrlRewrite\\UI\\Grid\\UrlRewritesGrid"
+                    }
+                }
+            }
+        ]
+    }
+}
