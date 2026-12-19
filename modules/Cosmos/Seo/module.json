@@ -1,0 +1,6 @@
+{
+    "name": "Cosmos_Seo",
+    "version": "1.0.0",
+    "description": "sitemap.xml, robots.txt and canonical addresses.",
+    "sequence": ["Cosmos_Theme", "Cosmos_Config", "Cosmos_UrlRewrite"]
+}
