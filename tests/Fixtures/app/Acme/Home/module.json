@@ -1,0 +1,6 @@
+{
+    "name": "Acme_Home",
+    "version": "1.0.0",
+    "description": "Storefront home page. A small example of a UI-only module.",
+    "sequence": ["Cosmos_Theme"]
+}

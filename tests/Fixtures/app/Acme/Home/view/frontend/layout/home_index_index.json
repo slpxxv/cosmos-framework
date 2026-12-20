@@ -1,0 +1,26 @@
+{
+    "head": {"meta": {"description": "Storefront built on Cosmos."}},
+    "into": {
+        "content": [
+            {
+                "block": "home.intro",
+                "class": "Acme\\Home\\UI\\Block\\Intro",
+                "template": "Acme_Home::intro",
+                "component": "Acme_Home::Intro",
+                "args": {
+                    "site_name": {"$config": "general/site/name"},
+                    "admin_url": {"$url": "admin.dashboard"},
+                    "admin_label": {"$t": "Open the administration"},
+                    "text": {"$t": "This page is rendered from the layout handle home_index_index of the Acme_Home module, in the active storefront theme."}
+                }
+            }
+        ],
+        "header.links": [
+            {
+                "block": "header.admin_link",
+                "class": "Cosmos\\Framework\\View\\Element\\Text",
+                "args": {"text": "<a href=\"/admin\">Admin</a>"}
+            }
+        ]
+    }
+}
