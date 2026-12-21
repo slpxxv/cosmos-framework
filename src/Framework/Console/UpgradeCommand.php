@@ -34,8 +34,8 @@ final class UpgradeCommand extends Command
             $this->call('cosmos:static:deploy');
         }
 
-        $version = InstalledVersions::isInstalled('slpxxv/cosmos')
-            ? InstalledVersions::getPrettyVersion('slpxxv/cosmos')
+        $version = InstalledVersions::isInstalled('slpxxv/cosmos-framework')
+            ? InstalledVersions::getPrettyVersion('slpxxv/cosmos-framework')
             : 'dev';
         if (config('cosmos.frontend.renderer') === 'react' && $this->laravel->make(NpmDependencies::class)->missing(base_path('package.json')) !== []) {
             $this->warn('Modules need npm packages: run php artisan cosmos:frontend:deps, then npm install && npm run build.');
