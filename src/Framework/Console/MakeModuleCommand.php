@@ -93,10 +93,10 @@ final class MakeModuleCommand extends Command
         $files->put("{$path}/composer.json", json_encode([
             'name' => $package,
             'type' => 'cosmos-module',
-            'require' => ['php' => '^8.4', 'slpxxv/cosmos' => '^1.0'],
+            'require' => ['php' => '^8.4', 'slpxxv/cosmos-framework' => '^1.0'],
             'require-dev' => ['orchestra/testbench' => '^11.0', 'phpunit/phpunit' => '^12.5'],
             'autoload' => ['psr-4' => ["{$vendor}\\{$module}\\" => '']],
-            'repositories' => [['type' => 'vcs', 'url' => 'git@github.com:slpxxv/cosmos.git']],
+            'repositories' => [['type' => 'vcs', 'url' => 'https://github.com/slpxxv/cosmos-framework.git']],
             'scripts' => ['test' => 'phpunit'],
             'minimum-stability' => 'stable',
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
