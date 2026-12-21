@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (niewydane)
+## 0.1.0 (2026-12-21)
 
 - Aplikacja Laravel 13 z systemem modułów (DDD), motywami z dziedziczeniem i layoutami JSON.
 - Panel: użytkownicy, role i ACL, ustawienia, cache, reset hasła, szablony e-maili.
