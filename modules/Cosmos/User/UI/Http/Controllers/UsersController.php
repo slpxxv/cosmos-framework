@@ -69,11 +69,14 @@ final readonly class UsersController
 
     private function form(?AdminUserRecord $user): Page
     {
+        $passwordRule = Password::defaults();
+
         return AdminPage::make('admin_users_edit', $user ? $user->name : __('New user'), self::MENU)
             ->with([
                 'user' => $user,
                 'roles' => RoleRecord::query()->orderBy('name')->pluck('name', 'id')->all(),
                 'locales' => app(Locales::class)->toOptions(),
+                'passwordMin' => $passwordRule instanceof Password ? $passwordRule->appliedRules()['min'] : 8,
             ])
             ->tap(function (Layout $layout) use ($user): void {
                 $user === null

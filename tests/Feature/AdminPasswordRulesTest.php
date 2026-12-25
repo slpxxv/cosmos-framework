@@ -45,6 +45,8 @@ final class AdminPasswordRulesTest extends TestCase
         $root = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
         $this->actingAs(AdminUserRecord::findOrFail($root->id), 'admin');
 
+        $this->get(route('admin.users.create'))->assertOk()->assertSee('At least 12 characters.');
+
         $data = [
             'name' => 'New',
             'email' => 'new@example.com',
