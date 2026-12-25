@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-
 namespace Tests\Feature;
 
+use Cosmos\Config\Application\Service\ConfigReader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ConfigReaderTest extends TestCase

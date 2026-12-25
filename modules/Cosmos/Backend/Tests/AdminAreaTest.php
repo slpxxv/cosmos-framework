@@ -63,11 +63,33 @@ final class AdminAreaTest extends TestCase
             ->assertSee('AL', false);
     }
 
-    public function test_acl_blocks_pages_and_hides_menu(): void
+    public function test_acl_blocks_pages(): void
     {
         $role = $this->app->make(SaveRole::class)->handle(null, 'Nobody', false, []);
         $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
 
         $this->actingAs($this->admin($role->id), 'admin')->get('/admin/dashboard')->assertForbidden();
+    }
+
+    public function test_menu_hides_items_the_role_cannot_access(): void
+    {
+        $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
+        $role = $this->app->make(SaveRole::class)->handle(null, 'Dashboard only', false, ['Cosmos_Backend::dashboard']);
+
+        $this->actingAs($this->admin($role->id), 'admin')
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee(route('admin.dashboard'), false)
+            ->assertDontSee(route('admin.cache.index'), false)
+            ->assertDontSee(route('admin.modules.index'), false);
+    }
+
+    public function test_menu_shows_all_items_to_a_superuser(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee(route('admin.cache.index'), false)
+            ->assertSee(route('admin.modules.index'), false);
     }
 }
