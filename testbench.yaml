@@ -1,0 +1,3 @@
+# The application Larastan boots; it registers the autoloading of the modules
+providers:
+  - Cosmos\Framework\FrameworkServiceProvider

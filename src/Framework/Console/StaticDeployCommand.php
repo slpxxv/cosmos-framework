@@ -27,10 +27,10 @@ final class StaticDeployCommand extends Command
             $areaThemes = $themes->forArea($area) ?: [null];
 
             foreach ($areaThemes as $theme) {
-                $dir = $target.'/'.$area->value.'/'.($theme?->code ?? '_/_');
+                $dir = $target.'/'.$area->value.'/'.($theme->code ?? '_/_');
                 $fs->deleteDirectory($dir);
                 $count = $this->deployTheme($fs, $modules, $themes, $area, $theme, $dir);
-                $this->line(sprintf('  %s/%s <info>%d files</info>', $area->value, $theme?->code ?? '(no theme)', $count));
+                $this->line(sprintf('  %s/%s <info>%d files</info>', $area->value, $theme->code ?? '(no theme)', $count));
             }
         }
 

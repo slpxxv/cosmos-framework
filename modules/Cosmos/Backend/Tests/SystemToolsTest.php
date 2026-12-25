@@ -17,7 +17,9 @@ final class SystemToolsTest extends TestCase
     {
         parent::setUp();
         $stateFile = sys_get_temp_dir().'/cosmos-cache-test-'.uniqid().'.json';
-        $this->beforeApplicationDestroyed(fn () => @unlink($stateFile));
+        $this->beforeApplicationDestroyed(function () use ($stateFile): void {
+            @unlink($stateFile);
+        });
         $this->app->instance(CacheManager::class, new CacheManager(
             $this->app['cache']->store(),
             $this->app->make(ModuleRegistry::class),

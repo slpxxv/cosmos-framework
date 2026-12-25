@@ -22,7 +22,7 @@ final class AssetRepository
             return $id;
         }
 
-        $theme = $this->design->theme()?->code ?? '_/_';
+        $theme = $this->design->theme()->code ?? '_/_';
         $path = str_replace('::', '/', ltrim($id, '/'));
         $url = sprintf('%s/%s/%s/%s', rtrim($this->baseUrl, '/'), $this->design->area()->value, $theme, $path);
 

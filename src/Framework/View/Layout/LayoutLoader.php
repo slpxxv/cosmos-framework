@@ -23,7 +23,7 @@ final class LayoutLoader
     {
         $key = implode('|', [
             $this->design->area()->value,
-            $this->design->theme()?->code ?? '-',
+            $this->design->theme()->code ?? '-',
             implode(',', $handles),
         ]);
 

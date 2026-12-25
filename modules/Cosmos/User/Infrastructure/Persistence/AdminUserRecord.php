@@ -31,6 +31,7 @@ final class AdminUserRecord extends Authenticatable
         'password' => 'hashed',
     ];
 
+    /** @return BelongsTo<RoleRecord, $this> */
     public function role(): BelongsTo
     {
         return $this->belongsTo(RoleRecord::class, 'role_id');

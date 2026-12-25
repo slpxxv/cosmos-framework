@@ -1,0 +1,32 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+
+    paths:
+        - src/
+        - modules/
+
+    excludePaths:
+        - '*.blade.php'
+
+    # Level 10 is the highest level
+    level: 5
+
+    # Columns of the models are read from the migrations of the modules
+    databaseMigrationsPath:
+        - modules/*/*/Infrastructure/Database/Migrations
+
+    # JSON manifests and the session can hold other types than PHPDoc says
+    treatPhpDocTypesAsCertain: false
+
+    ignoreErrors:
+        # fromSnapshot() rebuilds a model without its constructor
+        -
+            identifier: property.readOnlyAssignNotInConstructor
+            path: modules/*/*/Domain/Model/*
+        # Used by packages, not by the framework itself
+        -
+            identifier: trait.unused
+            path: src/Framework/PageCache/FlushesPageCache.php

@@ -26,7 +26,7 @@ final class UsersGrid extends GridDefinition
             Column::make('email', __('Email'))->sortable()->filter(),
             Column::make('role_id', __('Role'))
                 ->filter('select', RoleRecord::query()->orderBy('name')->pluck('name', 'id')->all())
-                ->format(fn (AdminUserRecord $u) => e($u->role?->name ?? '—')),
+                ->format(fn (AdminUserRecord $u) => e($u->role->name ?? '—')),
             Column::make('is_active', __('Status'))->sortable()
                 ->filter('select', ['1' => __('Active'), '0' => __('Inactive')])
                 ->badge([1 => [__('Active'), 'ok'], 0 => [__('Inactive'), 'off']]),
@@ -39,7 +39,7 @@ final class UsersGrid extends GridDefinition
         return ['name', 'email'];
     }
 
-    public function rowUrl(Model $row): ?string
+    public function rowUrl(Model $row): string
     {
         return route('admin.users.edit', $row);
     }

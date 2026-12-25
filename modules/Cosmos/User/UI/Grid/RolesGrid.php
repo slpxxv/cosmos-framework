@@ -39,7 +39,7 @@ final class RolesGrid extends GridDefinition
         return ['name', 'asc'];
     }
 
-    public function rowUrl(Model $row): ?string
+    public function rowUrl(Model $row): string
     {
         return route('admin.roles.edit', $row);
     }

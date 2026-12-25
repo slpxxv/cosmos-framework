@@ -48,7 +48,7 @@ final readonly class EmailRenderer
             $this->design->setArea($area);
         }
 
-        $subject = EmailOverride::fill($override?->subject ?? __($email->subject), $variables);
+        $subject = EmailOverride::fill($override->subject ?? __($email->subject), $variables);
 
         return ['subject' => trim((string) preg_replace('/\s+/', ' ', $subject)), 'html' => $html];
     }

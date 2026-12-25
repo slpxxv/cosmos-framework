@@ -14,6 +14,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/pint": "^1.33",
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^11.0",
@@ -29,11 +30,13 @@
             "Acme\\GridExt\\": "tests/Fixtures/grid/Acme/GridExt/",
             "Acme\\Notes\\": "tests/Fixtures/url/Acme/Notes/",
             "Acme\\Wholesale\\": "tests/Fixtures/segment/Acme/Wholesale/",
+            "Cosmos\\": "modules/Cosmos/",
             "Tests\\": "tests/"
         }
     },
     "scripts": {
-        "check": ["@lint", "@test"],
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "check": ["@lint", "@analyse", "@test"],
         "lint": "pint --test --blade",
         "test": "phpunit"
     },
