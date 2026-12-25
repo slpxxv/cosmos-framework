@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('email_templates', function (Blueprint $table) {
+        Schema::create('email_templates', function (Blueprint $table): void {
             $table->string('code', 64)->primary();
             $table->string('subject', 191);
             $table->text('body');

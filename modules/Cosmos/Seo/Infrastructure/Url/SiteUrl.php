@@ -8,7 +8,7 @@ final class SiteUrl
 {
     public function to(string $path): string
     {
-        $path = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+        $path = implode('/', array_map(rawurlencode(...), explode('/', ltrim($path, '/'))));
 
         return rtrim((string) config('app.url'), '/').'/'.$path;
     }

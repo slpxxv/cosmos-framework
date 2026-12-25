@@ -42,11 +42,11 @@ final class PageCacheTest extends TestCase
         $this->get('/');
 
         $cookie = (string) $this->get('/_private', ['X-Wholesale' => '1'])->getCookie(VaryCookie::NAME, false)?->getValue();
-        $this->assertSame(['wholesale' => '1'], (new VaryCookie((string) config('app.key')))->decode($cookie));
+        $this->assertSame(['wholesale' => '1'], new VaryCookie((string) config('app.key'))->decode($cookie));
 
         $this->withUnencryptedCookie(VaryCookie::NAME, $cookie)->get('/', ['X-Wholesale' => '1'])->assertHeader('X-Cosmos-Cache', 'MISS');
 
-        $forged = (new VaryCookie('another-key'))->encode(['wholesale' => '1'], time() + 60);
+        $forged = new VaryCookie('another-key')->encode(['wholesale' => '1'], time() + 60);
         $this->withUnencryptedCookie(VaryCookie::NAME, $forged)->get('/')->assertHeader('X-Cosmos-Cache', 'HIT');
     }
 

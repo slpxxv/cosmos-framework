@@ -45,7 +45,7 @@ final class ModuleRegistryTest extends TestCase
 
     public function test_disabling_a_dependency_breaks_dependents(): void
     {
-        (new ModuleState($this->stateFile))->write(['Acme_Shop' => false]);
+        new ModuleState($this->stateFile)->write(['Acme_Shop' => false]);
 
         $this->expectException(ModuleException::class);
         $this->registry()->enabled();
@@ -53,7 +53,7 @@ final class ModuleRegistryTest extends TestCase
 
     public function test_disabled_leaf_module_is_skipped(): void
     {
-        (new ModuleState($this->stateFile))->write(['Acme_Blog' => false]);
+        new ModuleState($this->stateFile)->write(['Acme_Blog' => false]);
         $registry = $this->registry();
 
         $this->assertSame(['Acme_Base', 'Acme_Shop'], array_keys($registry->enabled()));

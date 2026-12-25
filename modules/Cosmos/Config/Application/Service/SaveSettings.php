@@ -125,12 +125,12 @@ final readonly class SaveSettings
         };
 
         if ($field->hasOptions() && $field->source !== null) {
-            $options = array_map('strval', array_keys(app($field->source)->toOptions()));
+            $options = array_map(strval(...), array_keys(app($field->source)->toOptions()));
             if (! $field->isMultiple()) {
                 $rules[] = Rule::in($options);
             } else {
                 $rules[] = function (string $attribute, mixed $value, \Closure $fail) use ($options, $field): void {
-                    if (array_diff(array_map('strval', (array) $value), $options) !== []) {
+                    if (array_diff(array_map(strval(...), (array) $value), $options) !== []) {
                         $fail(__('The selected :attribute is invalid.', ['attribute' => $field->label]));
                     }
                 };

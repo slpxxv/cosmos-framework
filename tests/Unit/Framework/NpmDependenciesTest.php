@@ -23,8 +23,8 @@ final class NpmDependenciesTest extends TestCase
 
     protected function tearDown(): void
     {
-        array_map('unlink', [$this->dir.'/package.json', $this->dir.'/Acme/Chart/module.json']);
-        array_map('rmdir', [$this->dir.'/Acme/Chart', $this->dir.'/Acme', $this->dir]);
+        array_map(unlink(...), [$this->dir.'/package.json', $this->dir.'/Acme/Chart/module.json']);
+        array_map(rmdir(...), [$this->dir.'/Acme/Chart', $this->dir.'/Acme', $this->dir]);
     }
 
     public function test_missing_packages_are_added_and_listed_versions_kept(): void

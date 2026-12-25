@@ -24,9 +24,7 @@ final class ModuleState
     /** @return array<string, bool> */
     public function all(): array
     {
-        if ($this->state === null) {
-            $this->state = is_file($this->file) ? array_map('boolval', (array) require $this->file) : [];
-        }
+        $this->state ??= is_file($this->file) ? array_map(boolval(...), (array) require $this->file) : [];
 
         return $this->state;
     }

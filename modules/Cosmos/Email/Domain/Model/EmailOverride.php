@@ -6,14 +6,14 @@ namespace Cosmos\Email\Domain\Model;
 
 use Cosmos\Email\Domain\Exception\InvalidEmailTemplate;
 
-final class EmailOverride
+final readonly class EmailOverride
 {
     private const string PLACEHOLDER = '/\{\{\s*([a-z0-9_]+)\s*\}\}/';
 
     private function __construct(
-        public readonly string $code,
-        public readonly string $subject,
-        public readonly string $body,
+        public string $code,
+        public string $subject,
+        public string $body,
     ) {}
 
     public static function write(EmailDefinition $definition, string $subject, string $body): self

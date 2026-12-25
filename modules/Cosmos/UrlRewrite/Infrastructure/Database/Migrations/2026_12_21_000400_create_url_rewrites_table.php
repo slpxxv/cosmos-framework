@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('url_rewrites', function (Blueprint $table) {
+        Schema::create('url_rewrites', function (Blueprint $table): void {
             $table->id();
             $table->string('path', 191)->unique();
             $table->string('entity_type', 64)->nullable();

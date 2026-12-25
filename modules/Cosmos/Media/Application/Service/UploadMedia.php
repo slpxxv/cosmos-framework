@@ -25,7 +25,7 @@ final readonly class UploadMedia
 
     public function handle(string $sourceFile, string $originalName, string $alt = ''): Media
     {
-        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($sourceFile);
+        $mime = (string) new \finfo(FILEINFO_MIME_TYPE)->file($sourceFile);
         $extension = self::TYPES[$mime] ?? throw new InvalidMedia('Only JPEG, PNG, WebP, GIF and PDF files can be uploaded.');
         $size = (int) filesize($sourceFile);
         if ($size > (int) config('cosmos.media.max_bytes')) {

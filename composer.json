@@ -13,12 +13,14 @@
         "laravel/framework": "^13.45"
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.7",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.16",
         "laravel/pint": "^1.33",
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^11.0",
-        "phpunit/phpunit": "^12.5.12"
+        "phpunit/phpunit": "^12.5.12",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {
@@ -36,8 +38,10 @@
     },
     "scripts": {
         "analyse": "phpstan analyse --memory-limit=1G",
-        "check": ["@lint", "@analyse", "@test"],
+        "check": ["@lint", "@refactor:check", "@analyse", "@test"],
         "lint": "pint --test --blade",
+        "refactor": "rector process",
+        "refactor:check": "rector process --dry-run",
         "test": "phpunit"
     },
     "extra": {

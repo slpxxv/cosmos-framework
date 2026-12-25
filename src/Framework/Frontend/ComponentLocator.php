@@ -10,14 +10,14 @@ use Cosmos\Framework\View\DesignContext;
 use Cosmos\Framework\View\Exception\FileNotFound;
 use Cosmos\Framework\View\Theme\ThemeRegistry;
 
-final class ComponentLocator
+final readonly class ComponentLocator
 {
     private const array EXTENSIONS = ['tsx', 'jsx'];
 
     public function __construct(
-        private readonly ModuleRegistry $modules,
-        private readonly DesignContext $design,
-        private readonly ThemeRegistry $themes,
+        private ModuleRegistry $modules,
+        private DesignContext $design,
+        private ThemeRegistry $themes,
     ) {}
 
     public function key(string $id): string
@@ -44,7 +44,7 @@ final class ComponentLocator
             }
         }
 
-        throw FileNotFound::for('React component', $id, array_values(array_filter($candidates, 'is_int', ARRAY_FILTER_USE_KEY)));
+        throw FileNotFound::for('React component', $id, array_values(array_filter($candidates, is_int(...), ARRAY_FILTER_USE_KEY)));
     }
 
     /** @return array{components: array<string, string>, extensions: list<string>} */

@@ -7,13 +7,13 @@ namespace Cosmos\Framework\Frontend;
 use Cosmos\Framework\Module\ModuleException;
 use Cosmos\Framework\Module\ModuleRegistry;
 
-final class NpmDependencies
+final readonly class NpmDependencies
 {
     private const string NAME = '#^(@[a-z0-9~][a-z0-9._~-]*/)?[a-z0-9~][a-z0-9._~-]*$#';
 
     private const string VERSION = '#^[\^~<>=v ]*\d[0-9a-zA-Z.\-+ |<>=^~*]*$#';
 
-    public function __construct(private readonly ModuleRegistry $modules) {}
+    public function __construct(private ModuleRegistry $modules) {}
 
     /** @return array<string, string> */
     public function declared(): array

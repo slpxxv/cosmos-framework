@@ -99,7 +99,7 @@ final class AdminUser
     /** @param array{id: mixed, name: mixed, email: mixed, role_id: mixed, is_active: mixed, locale: mixed} $data */
     public static function fromSnapshot(array $data): self
     {
-        $model = (new \ReflectionClass(self::class))->newInstanceWithoutConstructor();
+        $model = new \ReflectionClass(self::class)->newInstanceWithoutConstructor();
         $model->id = $data['id'];
         $model->name = $data['name'];
         $model->email = $data['email'];

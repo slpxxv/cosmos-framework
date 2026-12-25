@@ -18,9 +18,9 @@ final class Layout
 {
     public const string ROOT = 'root';
 
-    private Structure $structure;
+    private readonly Structure $structure;
 
-    private PageHead $head;
+    private readonly PageHead $head;
 
     /** @var array<string, AbstractBlock> */
     private array $blocks = [];
@@ -219,7 +219,7 @@ final class Layout
         return sprintf(
             '<div class="cosmos-hint" style="outline:1px dashed #d33;position:relative">'
             .'<span style="position:absolute;top:0;left:0;z-index:999;background:#d33;color:#fff;font:11px/1.4 monospace;padding:1px 4px" title="%s">%s</span>%s</div>',
-            e(get_class($block)),
+            e($block::class),
             e($name.($file ? ' · '.$file : '')),
             $html,
         );

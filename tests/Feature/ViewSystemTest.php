@@ -31,7 +31,7 @@ final class ViewSystemTest extends TestCase
         $this->app->instance(ModuleRegistry::class, new ModuleRegistry($fixtures.'/modules', new ModuleState('/nonexistent')));
         $this->app->instance(ThemeRegistry::class, new ThemeRegistry($fixtures.'/themes'));
         $this->app->instance(ScopeConfig::class, $this->app->make(StaticScopeConfig::class));
-        $this->app->instance(ThemeSelector::class, new class($this) implements ThemeSelector
+        $this->app->instance(ThemeSelector::class, new readonly class($this) implements ThemeSelector
         {
             public function __construct(private ViewSystemTest $test) {}
 

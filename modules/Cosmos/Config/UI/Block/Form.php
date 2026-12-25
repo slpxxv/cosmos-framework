@@ -113,7 +113,7 @@ final class Form extends Template
     {
         $map = [];
         foreach ($field->depends as $fieldId => $values) {
-            $map['field-'.$group->id.'-'.$fieldId] = array_map('strval', (array) $values);
+            $map['field-'.$group->id.'-'.$fieldId] = array_map(strval(...), (array) $values);
         }
 
         return $map;

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('config_values', function (Blueprint $table) {
+        Schema::create('config_values', function (Blueprint $table): void {
             $table->id();
             $table->string('scope', 32)->default('default');
             $table->string('scope_id', 64)->default('0');
