@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\Backend\Tests;
 
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
 use Cosmos\User\Application\Service\SaveRole;
 use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,10 +15,7 @@ final class AdminAreaTest extends TestCase
 
     private function admin(int $roleId = 1, bool $active = true): AdminUserRecord
     {
-        $user = $this->app->make(SaveAdminUser::class)->handle(
-            new AdminUserData(null, 'Ada Lovelace', 'ada@example.com', $roleId, true, 'password123')
-        );
-        $record = AdminUserRecord::findOrFail($user->id);
+        $record = $this->createAdmin('ada@example.com', $roleId, 'Ada Lovelace');
         $record->forceFill(['is_active' => $active])->save();
 
         return $record;
@@ -66,14 +61,14 @@ final class AdminAreaTest extends TestCase
     public function test_acl_blocks_pages(): void
     {
         $role = $this->app->make(SaveRole::class)->handle(null, 'Nobody', false, []);
-        $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
+        $this->createAdmin();
 
         $this->actingAs($this->admin($role->id), 'admin')->get('/admin/dashboard')->assertForbidden();
     }
 
     public function test_menu_hides_items_the_role_cannot_access(): void
     {
-        $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
+        $this->createAdmin();
         $role = $this->app->make(SaveRole::class)->handle(null, 'Dashboard only', false, ['Cosmos_Backend::dashboard']);
 
         $this->actingAs($this->admin($role->id), 'admin')

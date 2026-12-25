@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Cosmos\Config\Application\Service\SaveSettings;
-use Cosmos\Framework\Module\ModuleRegistry;
-use Cosmos\Framework\Module\ModuleState;
 use Cosmos\Framework\PageCache\VaryCookie;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +13,12 @@ use Tests\TestCase;
 final class PageCacheTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->useFixtureModules('segment');
+    }
 
     public function test_guest_page_is_stored_once_and_holds_no_session_data(): void
     {
@@ -44,17 +48,6 @@ final class PageCacheTest extends TestCase
 
         $forged = (new VaryCookie('another-key'))->encode(['wholesale' => '1'], time() + 60);
         $this->withUnencryptedCookie(VaryCookie::NAME, $forged)->get('/')->assertHeader('X-Cosmos-Cache', 'HIT');
-    }
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $root = dirname(__DIR__, 2);
-        require_once $root.'/tests/Fixtures/segment/Acme/Wholesale/HeaderSegment.php';
-        $this->app->instance(ModuleRegistry::class, new ModuleRegistry(
-            [$root.'/modules', $root.'/tests/Fixtures/segment'],
-            new ModuleState('/nonexistent'),
-        ));
     }
 
     protected function defineRoutes($router): void

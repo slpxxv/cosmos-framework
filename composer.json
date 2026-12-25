@@ -26,6 +26,9 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Acme\\GridExt\\": "tests/Fixtures/grid/Acme/GridExt/",
+            "Acme\\Notes\\": "tests/Fixtures/url/Acme/Notes/",
+            "Acme\\Wholesale\\": "tests/Fixtures/segment/Acme/Wholesale/",
             "Tests\\": "tests/"
         }
     },

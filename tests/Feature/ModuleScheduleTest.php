@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Framework;
+namespace Tests\Feature;
 
 use Cosmos\Framework\Module\ModuleException;
 use Cosmos\Framework\Module\ModuleRegistry;

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Cosmos\Seo\Tests;
 
 use Cosmos\Config\Application\Service\SaveSettings;
-use Cosmos\Framework\Module\ModuleRegistry;
-use Cosmos\Framework\Module\ModuleState;
 use Cosmos\UrlRewrite\Application\Service\UrlRewriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,12 +17,7 @@ final class SeoTest extends TestCase
     {
         parent::setUp();
         config(['app.url' => 'https://shop.test']);
-        $root = dirname(__DIR__, 4);
-        require_once $root.'/tests/Fixtures/url/Acme/Notes/NoteHandler.php';
-        $this->app->instance(ModuleRegistry::class, new ModuleRegistry(
-            [$root.'/modules', $root.'/tests/Fixtures/url'],
-            new ModuleState('/nonexistent'),
-        ));
+        $this->useFixtureModules('url');
     }
 
     public function test_sitemap_lists_home_and_published_friendly_urls(): void

@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Cosmos\User\Tests;
 
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
 use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\Rules\Password;
@@ -42,8 +40,7 @@ final class AdminPasswordRulesTest extends TestCase
 
     public function test_the_user_form_uses_the_default_password_rules(): void
     {
-        $root = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
-        $this->actingAs(AdminUserRecord::findOrFail($root->id), 'admin');
+        $this->signInAdmin();
 
         $this->get(route('admin.users.create'))->assertOk()->assertSee('At least 12 characters.');
 

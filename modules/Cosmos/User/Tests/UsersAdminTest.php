@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\User\Tests;
 
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
 use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Cosmos\User\Infrastructure\Persistence\RoleRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,14 +18,12 @@ final class UsersAdminTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $user = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
-        $this->root = AdminUserRecord::findOrFail($user->id);
-        $this->actingAs($this->root, 'admin');
+        $this->root = $this->signInAdmin();
     }
 
     public function test_grid_lists_filters_and_sorts(): void
     {
-        $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Zed', 'zed@example.com', 1, true, 'password123'));
+        $this->createAdmin('zed@example.com');
 
         $this->get('/admin/users')->assertOk()->assertSee('root@example.com')->assertSee('zed@example.com');
         $this->get('/admin/users?q=zed')->assertOk()->assertSee('zed@example.com')->assertSee('1 record');

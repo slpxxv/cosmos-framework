@@ -8,9 +8,6 @@ use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Media\Application\Service\UploadMedia;
 use Cosmos\Media\Domain\Exception\InvalidMedia;
 use Cosmos\Media\Domain\Repository\MediaStorage;
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
-use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -28,8 +25,7 @@ final class MediaTest extends TestCase
 
     public function test_upload_resize_describe_and_delete_in_admin(): void
     {
-        $user = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
-        $this->actingAs(AdminUserRecord::findOrFail($user->id), 'admin');
+        $this->signInAdmin();
 
         $this->post('/admin/media', ['files' => [UploadedFile::fake()->image('cat.jpg', 800, 600)]])->assertRedirect('/admin/media');
         $this->assertDatabaseHas('media', ['name' => 'cat.jpg', 'width' => 800]);
