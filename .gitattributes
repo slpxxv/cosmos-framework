@@ -11,6 +11,7 @@
 /package-lock.json export-ignore
 /phpstan.neon export-ignore
 /phpunit.xml export-ignore
+/playwright.config.ts export-ignore
 /rector.php export-ignore
 /testbench.yaml export-ignore
 /tsconfig.json export-ignore

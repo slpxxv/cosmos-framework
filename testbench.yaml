@@ -1,3 +1,4 @@
-# The application Larastan boots; it registers the autoloading of the modules
+# The application that Larastan and Playwright boot; it also registers the autoloading of the modules
 providers:
+  - Tests\Browser\BrowserServiceProvider
   - Cosmos\Framework\FrameworkServiceProvider
