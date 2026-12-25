@@ -70,7 +70,7 @@ class Grid extends Template
             $query = $extension->query($query);
         }
 
-        $keyword = trim((string) $this->request->query('q', ''));
+        $keyword = trim($this->getKeyword());
         if ($keyword !== '' && $grid->searchable() !== []) {
             $query->where(function ($q) use ($grid, $keyword) {
                 foreach ($grid->searchable() as $column) {
@@ -101,8 +101,8 @@ class Grid extends Template
         [$defaultSort, $defaultDir] = $this->getGrid()->defaultSort();
         $sortable = array_map(fn (Column $c) => $c->key, array_filter($this->getColumns(), fn (Column $c) => $c->sortable));
 
-        $sort = (string) $this->request->query('sort', $defaultSort);
-        $dir = strtolower((string) $this->request->query('dir', $defaultDir)) === 'asc' ? 'asc' : 'desc';
+        $sort = $this->param('sort', $defaultSort);
+        $dir = strtolower($this->param('dir', $defaultDir)) === 'asc' ? 'asc' : 'desc';
 
         return in_array($sort, $sortable, true) || $sort === $defaultSort ? [$sort, $dir] : [$defaultSort, $defaultDir];
     }
@@ -117,12 +117,14 @@ class Grid extends Template
 
     public function filterValue(Column $column): string
     {
-        return trim((string) data_get($this->request->query('filter', []), $column->key, ''));
+        $value = data_get($this->request->query('filter'), $column->key);
+
+        return is_string($value) ? trim($value) : '';
     }
 
     public function getKeyword(): string
     {
-        return (string) $this->request->query('q', '');
+        return $this->param('q');
     }
 
     public function hasFilters(): bool
@@ -138,5 +140,12 @@ class Grid extends Template
     public function resetUrl(): string
     {
         return $this->request->url();
+    }
+
+    private function param(string $key, string $default = ''): string
+    {
+        $value = $this->request->query($key);
+
+        return is_string($value) ? $value : $default;
     }
 }
