@@ -1,7 +1,9 @@
 export default function Footer({ site_name }: { site_name: string }) {
     return (
         <div className="footer__orbit">
-            <span>&copy; {new Date().getFullYear()} {site_name}</span>
+            <span>
+                &copy; {new Date().getFullYear()} {site_name}
+            </span>
         </div>
     );
 }

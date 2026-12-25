@@ -1,5 +1,13 @@
 interface Props {
-    image: { src: string; srcset: string; sizes: string; width: number; height: number; alt: string; lazy: boolean } | null;
+    image: {
+        src: string;
+        srcset: string;
+        sizes: string;
+        width: number;
+        height: number;
+        alt: string;
+        lazy: boolean;
+    } | null;
 }
 
 export default function Image({ image }: Props) {

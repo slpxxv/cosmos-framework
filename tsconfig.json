@@ -1,0 +1,26 @@
+{
+    "$schema": "https://www.schemastore.org/tsconfig",
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "jsx": "react-jsx",
+        "types": ["node"],
+        "noEmit": true,
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "paths": {
+            "@cosmos": ["./resources/js/cosmos/index.ts"],
+            "@cosmos/*": ["./resources/js/cosmos/*"]
+        }
+    },
+    "include": ["resources/js", "modules", "themes", "tests", "playwright.config.ts"],
+    "exclude": ["node_modules", "vendor"]
+}

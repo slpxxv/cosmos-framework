@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { useEffect } from 'react';
-import { render, type Node } from './tree';
+import { type Node, render } from './tree';
 
 export interface PageProps {
     tree: Node | null;
