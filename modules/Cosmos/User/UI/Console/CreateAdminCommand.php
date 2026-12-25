@@ -9,6 +9,8 @@ use Cosmos\User\Application\Service\SaveAdminUser;
 use Cosmos\User\Infrastructure\Persistence\RoleRecord;
 use DomainException;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 
 final class CreateAdminCommand extends Command
 {
@@ -33,8 +35,13 @@ final class CreateAdminCommand extends Command
         }
 
         $password = $this->option('password') ?: $this->secret('Password');
-        if (mb_strlen((string) $password) < 8) {
-            $this->error('Password must be at least 8 characters long.');
+        $validator = Validator::make(
+            ['password' => $password],
+            ['password' => ['required', 'string', Password::defaults()]],
+        );
+
+        if ($validator->fails()) {
+            $this->error($validator->errors()->first('password'));
 
             return self::FAILURE;
         }

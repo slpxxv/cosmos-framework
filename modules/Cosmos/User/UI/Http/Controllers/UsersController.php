@@ -19,6 +19,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 final readonly class UsersController
 {
@@ -68,11 +69,14 @@ final readonly class UsersController
 
     private function form(?AdminUserRecord $user): Page
     {
+        $passwordRule = Password::defaults();
+
         return AdminPage::make('admin_users_edit', $user ? $user->name : __('New user'), self::MENU)
             ->with([
                 'user' => $user,
                 'roles' => RoleRecord::query()->orderBy('name')->pluck('name', 'id')->all(),
                 'locales' => app(Locales::class)->toOptions(),
+                'passwordMin' => $passwordRule instanceof Password ? $passwordRule->appliedRules()['min'] : 8,
             ])
             ->tap(function (Layout $layout) use ($user): void {
                 $user === null
@@ -89,7 +93,7 @@ final readonly class UsersController
             'role_id' => ['required', 'integer', Rule::exists('admin_roles', 'id')],
             'is_active' => ['boolean'],
             'locale' => ['nullable', Rule::in(array_keys(app(Locales::class)->toOptions()))],
-            'password' => [$user ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults(), 'confirmed'],
             'current_password' => ['required', 'current_password:admin'],
         ], [], ['current_password' => __('your password')]);
 

@@ -64,7 +64,7 @@
                 <div class="form-row__control">
                     <input class="input @error('password') is-invalid @enderror" id="password" type="password" name="password" autocomplete="new-password">
                     @error('password')<span class="field__error">{{ $message }}</span>@enderror
-                    <span class="field__comment">{{ $user ? __('Leave empty to keep the current password.') : __('At least 8 characters.') }}</span>
+                    <span class="field__comment">{{ $user ? __('Leave empty to keep the current password.') : __('At least :min characters.', ['min' => $block->pageData('passwordMin')]) }}</span>
                 </div>
             </div>
             <div class="form-row">
