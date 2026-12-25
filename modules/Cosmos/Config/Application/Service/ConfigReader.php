@@ -11,7 +11,7 @@ use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Framework\Config\ScopeConfig;
 use Cosmos\Framework\Module\ModuleRegistry;
 use Illuminate\Contracts\Config\Repository as AppConfig;
-use Throwable;
+use Illuminate\Database\QueryException;
 
 final class ConfigReader implements ScopeConfig
 {
@@ -55,23 +55,32 @@ final class ConfigReader implements ScopeConfig
     /** @return array<string, mixed> */
     private function scopeValues(Scope $scope): array
     {
-        return $this->loaded[$scope->key()] ??= $this->cache->remember('config', 'scope:'.$scope->key(), function () use ($scope) {
-            $values = $this->defaults();
-            try {
-                $stored = $this->repository->allIn(Scope::default());
-                if (! $scope->isDefault()) {
-                    $stored = array_replace($stored, $this->repository->allIn($scope));
-                }
-            } catch (Throwable) {
-                $stored = [];
-            }
+        if (isset($this->loaded[$scope->key()])) {
+            return $this->loaded[$scope->key()];
+        }
 
-            foreach ($stored as $path => $raw) {
-                $field = $this->structure->get()->field($path);
-                $values[$path] = $field !== null ? $this->processors->for($field)->afterLoad($raw, $field) : $raw;
-            }
+        try {
+            return $this->loaded[$scope->key()] = $this->cache->remember('config', 'scope:'.$scope->key(), fn () => $this->readValues($scope));
+        } catch (QueryException) {
+            return $this->defaults();
+        }
+    }
 
-            return $values;
-        });
+    /** @return array<string, mixed> */
+    private function readValues(Scope $scope): array
+    {
+        $values = $this->defaults();
+        $stored = $this->repository->allIn(Scope::default());
+
+        if (!$scope->isDefault()) {
+            $stored = array_replace($stored, $this->repository->allIn($scope));
+        }
+
+        foreach ($stored as $path => $raw) {
+            $field = $this->structure->get()->field($path);
+            $values[$path] = $field !== null ? $this->processors->for($field)->afterLoad($raw, $field) : $raw;
+        }
+
+        return $values;
     }
 }
