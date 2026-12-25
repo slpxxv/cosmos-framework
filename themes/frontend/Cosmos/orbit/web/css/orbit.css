@@ -12,4 +12,3 @@
 .logo { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; letter-spacing: .01em; }
 .logo::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .5em; border-radius: 50%; background: var(--link); vertical-align: .08em; }
 .footer__orbit { display: flex; justify-content: space-between; padding: 1.5rem 0; color: var(--muted); font-size: .8125rem; }
-.footer__orbit code { font-size: .75rem; }

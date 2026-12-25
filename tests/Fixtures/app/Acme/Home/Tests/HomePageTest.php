@@ -17,7 +17,7 @@ final class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('/static/frontend/Cosmos/orbit/css/styles.css', false)
-            ->assertSee('theme: Cosmos/orbit', false);
+            ->assertSee('footer__orbit', false);
 
         $this->get('/static/frontend/Cosmos/orbit/css/styles.css')->assertOk();
     }
