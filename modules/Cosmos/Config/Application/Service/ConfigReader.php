@@ -72,7 +72,7 @@ final class ConfigReader implements ScopeConfig
         $values = $this->defaults();
         $stored = $this->repository->allIn(Scope::default());
 
-        if (!$scope->isDefault()) {
+        if (! $scope->isDefault()) {
             $stored = array_replace($stored, $this->repository->allIn($scope));
         }
 

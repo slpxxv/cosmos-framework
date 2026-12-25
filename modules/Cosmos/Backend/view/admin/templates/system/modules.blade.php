@@ -14,20 +14,30 @@
             </tr>
         </thead>
         <tbody>
-        @foreach ($block->getModules() as $module)
-            @php($position = $block->position($module->name))
-            <tr>
-                <td class="table__td--right"><code>{{ $position ?? '—' }}</code></td>
-                <td><strong>{{ $module->name }}</strong>@if ($module->description)<br><span class="muted">{{ $module->description }}</span>@endif</td>
-                <td><code>{{ $module->version }}</code></td>
-                <td>@forelse ($module->sequence as $dependency)<code>{{ $dependency }}</code>@if (! $loop->last), @endif @empty <span class="muted">—</span> @endforelse</td>
-                <td><code class="muted">{{ $block->relativePath($module) }}</code></td>
-                <td class="table__td--right">
-                    <span class="badge {{ $position ? 'badge--ok' : 'badge--off' }}">{{ $position ? __('Enabled') : __('Disabled') }}</span>
-                </td>
-            </tr>
-        @endforeach
+            @foreach ($block->getModules() as $module)
+                @php($position = $block->position($module->name))
+                <tr>
+                    <td class="table__td--right"><code>{{ $position ?? '—' }}</code></td>
+                    <td>
+                        <strong>{{ $module->name }}</strong>
+                        @if ($module->description)
+                            <br
+                            /><span class="muted">{{ $module->description }}</span>
+                        @endif
+                    </td>
+                    <td><code>{{ $module->version }}</code></td>
+                    {{-- prettier-ignore --}}
+                    <td>@forelse ($module->sequence as $dependency)<code>{{ $dependency }}</code>@if (! $loop->last), @endif @empty <span class="muted">—</span> @endforelse</td>
+                    <td><code class="muted">{{ $block->relativePath($module) }}</code></td>
+                    <td class="table__td--right">
+                        <span class="badge {{ $position ? 'badge--ok' : 'badge--off' }}">{{ $position ? __('Enabled') : __('Disabled') }}</span>
+                    </td>
+                </tr>
+            @endforeach
         </tbody>
     </table>
 </div>
-<p class="note">{{ __('Modules are enabled and disabled from the command line:') }} <code>php artisan cosmos:module:enable Vendor_Module</code></p>
+<p class="note">
+    {{ __('Modules are enabled and disabled from the command line:') }}
+    <code>php artisan cosmos:module:enable Vendor_Module</code>
+</p>

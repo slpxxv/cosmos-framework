@@ -57,7 +57,7 @@ final class SeoTest extends TestCase
     {
         $this->app->make(UrlRewriter::class)->assign('note', 1, 'first');
 
-        $this->get('/FIRST?utm_source=x')->assertSee('<link rel="canonical" href="https://shop.test/first">', false);
+        $this->get('/FIRST?utm_source=x')->assertSee('<link rel="canonical" href="https://shop.test/first" />', false);
         $this->get('/first?page=3')->assertSee('href="https://shop.test/first?page=3"', false);
         $this->get('/')->assertSee('href="https://shop.test/"', false);
         $this->get('/admin/login')->assertDontSee('canonical');

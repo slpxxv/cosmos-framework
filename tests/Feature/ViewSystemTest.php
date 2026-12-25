@@ -55,7 +55,7 @@ final class ViewSystemTest extends TestCase
 
         $this->assertStringContainsString('<title>Default title</title>', $html);
         $this->assertStringContainsString('parent-logo', $html, 'parent theme overrides the module template');
-        $this->assertMatchesRegularExpression('#<main class="content">\[first\]<p>Hello x3 x EXTRA Ada</p>\s*\[shared\]</main>#', $html);
+        $this->assertMatchesRegularExpression('#<main class="content">\[first\]<p>\s*Hello x3 x\s+EXTRA\s+Ada\s*</p>\s*\[shared\]</main>#', $html);
         $this->assertStringNotContainsString('[removed]', $html);
         $this->assertStringContainsString('page-layout-simple acme-index', $html);
     }
