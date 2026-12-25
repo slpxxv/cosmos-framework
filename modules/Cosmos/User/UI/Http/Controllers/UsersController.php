@@ -19,6 +19,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 final readonly class UsersController
 {
@@ -89,7 +90,7 @@ final readonly class UsersController
             'role_id' => ['required', 'integer', Rule::exists('admin_roles', 'id')],
             'is_active' => ['boolean'],
             'locale' => ['nullable', Rule::in(array_keys(app(Locales::class)->toOptions()))],
-            'password' => [$user ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults(), 'confirmed'],
             'current_password' => ['required', 'current_password:admin'],
         ], [], ['current_password' => __('your password')]);
 
