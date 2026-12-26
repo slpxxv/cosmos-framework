@@ -19,6 +19,15 @@ abstract class TestCase extends FrameworkTestCase
         $app['config']->set('cosmos.modules_path', __DIR__.'/Fixtures/app');
     }
 
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+
+        if (env('DB_CONNECTION') === 'pgsql') {
+            $app['config']->set('database.default', 'pgsql');
+        }
+    }
+
     /** Replaces the application modules with those in tests/Fixtures/{$set}. */
     protected function useFixtureModules(string $set): void
     {

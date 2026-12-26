@@ -8,6 +8,7 @@ use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\UrlRewrite\Application\Service\UrlRewriter;
 use Cosmos\UrlRewrite\Domain\Exception\InvalidUrlRewrite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class UrlRewriteTest extends TestCase
@@ -83,7 +84,7 @@ final class UrlRewriteTest extends TestCase
         $this->post('/admin/url-rewrites', ['path' => 'old', 'redirect_to' => 'https://example.com/new', 'status' => 302])->assertRedirect();
         $this->get('/admin/url-rewrites')->assertOk()->assertSee('https://example.com/new');
         $this->get('/old')->assertStatus(302)->assertRedirect('https://example.com/new');
-        $this->delete('/admin/url-rewrites/1')->assertRedirect();
+        $this->delete('/admin/url-rewrites/'.DB::table('url_rewrites')->value('id'))->assertRedirect();
         $this->assertDatabaseCount('url_rewrites', 0);
     }
 }
