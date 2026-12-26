@@ -119,3 +119,44 @@ jobs:
 
             - name: PHPUnit
               run: composer test
+
+    phpunit-postgres:
+        name: PHPUnit (PostgreSQL)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        services:
+            postgres:
+                image: postgres:18-alpine
+                env:
+                    POSTGRES_DB: cosmos
+                    POSTGRES_PASSWORD: cosmos
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+                    --health-interval 5s
+                    --health-retries 10
+        env:
+            DB_CONNECTION: pgsql
+            DB_HOST: 127.0.0.1
+            DB_DATABASE: cosmos
+            DB_USERNAME: postgres
+            DB_PASSWORD: cosmos
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.4'
+                  extensions: gd, intl, pdo_pgsql
+                  coverage: none
+
+            - name: Install Composer packages
+              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+            - name: PHPUnit
+              run: composer test

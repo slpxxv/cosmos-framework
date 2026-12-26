@@ -10,6 +10,7 @@ use Cosmos\Media\Domain\Exception\InvalidMedia;
 use Cosmos\Media\Domain\Repository\MediaStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -31,14 +32,15 @@ final class MediaTest extends TestCase
         $this->assertDatabaseHas('media', ['name' => 'cat.jpg', 'width' => 800]);
         $this->get('/admin/media')->assertOk()->assertSee('cat.jpg');
         $this->assertCount(1, Storage::disk('public')->allFiles('media/resized/320'));
-        $this->get('/admin/media/1/edit')->assertOk()->assertSee('Alternative text');
+        $id = DB::table('media')->value('id');
+        $this->get("/admin/media/{$id}/edit")->assertOk()->assertSee('Alternative text');
 
-        $version = $this->app->make(CacheManager::class)->tagVersion('media:1');
-        $this->put('/admin/media/1', ['name' => 'cat.jpg', 'alt' => 'A cat'])->assertRedirect();
+        $version = $this->app->make(CacheManager::class)->tagVersion("media:{$id}");
+        $this->put("/admin/media/{$id}", ['name' => 'cat.jpg', 'alt' => 'A cat'])->assertRedirect();
         $this->assertDatabaseHas('media', ['alt' => 'A cat']);
-        $this->assertNotSame($version, $this->app->make(CacheManager::class)->tagVersion('media:1'));
+        $this->assertNotSame($version, $this->app->make(CacheManager::class)->tagVersion("media:{$id}"));
 
-        $this->delete('/admin/media/1')->assertRedirect();
+        $this->delete("/admin/media/{$id}")->assertRedirect();
         $this->assertDatabaseCount('media', 0);
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
