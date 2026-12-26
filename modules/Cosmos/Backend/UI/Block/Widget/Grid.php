@@ -12,6 +12,7 @@ use Cosmos\Framework\View\Element\Template;
 use Cosmos\Framework\View\FileResolver;
 use Cosmos\Framework\View\TemplateEngine;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use LogicException;
 
@@ -74,7 +75,7 @@ class Grid extends Template
         if ($keyword !== '' && $grid->searchable() !== []) {
             $query->where(function ($q) use ($grid, $keyword): void {
                 foreach ($grid->searchable() as $column) {
-                    $q->orWhere($column, 'like', '%'.addcslashes($keyword, '%_\\').'%');
+                    $this->contains($q, $column, $keyword, 'or');
                 }
             });
         }
@@ -86,7 +87,7 @@ class Grid extends Template
             }
             $column->filter === 'select'
                 ? $query->where($column->key, $value)
-                : $query->where($column->key, 'like', '%'.addcslashes($value, '%_\\').'%');
+                : $this->contains($query, $column->key, $value);
         }
 
         [$sort, $dir] = $this->getSort();
@@ -140,6 +141,15 @@ class Grid extends Template
     public function resetUrl(): string
     {
         return $this->request->url();
+    }
+
+    /** Case-insensitive "contains" that treats % and _ literally on every database. */
+    private function contains(Builder $query, string $column, string $term, string $boolean = 'and'): void
+    {
+        $column = $query->getQuery()->getGrammar()->wrap($column);
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+        $query->whereRaw("lower({$column}) like lower(?) escape '!'", [$pattern], $boolean);
     }
 
     private function param(string $key, string $default = ''): string
