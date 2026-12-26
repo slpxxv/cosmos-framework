@@ -4,3 +4,5 @@
 .DS_Store
 /composer.lock
 /.idea
+/node_modules
+/.playwright

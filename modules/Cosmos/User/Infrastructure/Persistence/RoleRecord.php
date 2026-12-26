@@ -21,6 +21,7 @@ final class RoleRecord extends Model
 
     protected $casts = ['all_resources' => 'boolean', 'resources' => 'array'];
 
+    /** @return HasMany<AdminUserRecord, $this> */
     public function users(): HasMany
     {
         return $this->hasMany(AdminUserRecord::class, 'role_id');

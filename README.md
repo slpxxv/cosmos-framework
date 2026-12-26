@@ -12,5 +12,11 @@ composer create-project slpxxv/cosmos myapp
 
 ```bash
 composer install
-composer check
+npm install
+npx playwright install chromium
+
+composer check   # Pint, Rector, Larastan, PHPUnit
+npm run check    # Biome, TypeScript, Playwright with axe
 ```
+
+`composer refactor`, `vendor/bin/pint --blade` and `npm run lint:fix` apply the automatic fixes.

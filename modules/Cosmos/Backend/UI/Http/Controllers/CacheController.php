@@ -30,6 +30,7 @@ final readonly class CacheController
         ], ['types.required' => __('Select at least one cache type.')]);
 
         foreach ($data['types'] as $type) {
+            // @phpstan-ignore match.unhandled (the validation above allows only these actions)
             match ($data['action']) {
                 'refresh' => $this->cache->flush($type),
                 'enable' => $this->cache->setEnabled($type, true),

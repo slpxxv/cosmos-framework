@@ -13,6 +13,12 @@ final class ReactRendererTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
     public function test_layout_becomes_a_component_tree(): void
     {
         $page = $this->get('/', ['X-Inertia' => 'true'])->assertOk()->json();
@@ -57,12 +63,6 @@ final class ReactRendererTest extends TestCase
         $this->assertArrayHasKey('Cosmos_Theme::Footer', $components);
         $this->assertArrayHasKey('Cosmos_Theme::Footer@Cosmos/orbit', $components);
         $this->assertArrayHasKey('Acme_Home::Intro', $components);
-    }
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->withoutVite();
     }
 
     protected function defineEnvironment($app): void

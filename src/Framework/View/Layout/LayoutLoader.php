@@ -10,12 +10,12 @@ use Cosmos\Framework\View\Exception\ViewException;
 use Cosmos\Framework\View\FileResolver;
 use JsonException;
 
-final class LayoutLoader
+final readonly class LayoutLoader
 {
     public function __construct(
-        private readonly FileResolver $files,
-        private readonly DesignContext $design,
-        private readonly CacheManager $cache,
+        private FileResolver $files,
+        private DesignContext $design,
+        private CacheManager $cache,
     ) {}
 
     /** @param list<string> $handles */
@@ -23,7 +23,7 @@ final class LayoutLoader
     {
         $key = implode('|', [
             $this->design->area()->value,
-            $this->design->theme()?->code ?? '-',
+            $this->design->theme()->code ?? '-',
             implode(',', $handles),
         ]);
 

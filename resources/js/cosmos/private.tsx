@@ -21,11 +21,19 @@ function read(): Record<string, string> {
 const subscribe = (changed: () => void) => router.on('navigate', changed);
 
 export function usePrivate(key: string): string | undefined {
-    return useSyncExternalStore(subscribe, () => read()[key], () => undefined);
+    return useSyncExternalStore(
+        subscribe,
+        () => read()[key],
+        () => undefined,
+    );
 }
 
 export function Private({ name, fallback = '' }: { name: string; fallback?: string }) {
     const value = usePrivate(name);
 
-    return <span data-private={name} suppressHydrationWarning>{value ?? fallback}</span>;
+    return (
+        <span data-private={name} suppressHydrationWarning>
+            {value ?? fallback}
+        </span>
+    );
 }

@@ -5,13 +5,8 @@ declare(strict_types=1);
 namespace Cosmos\UrlRewrite\Tests;
 
 use Cosmos\Framework\Cache\CacheManager;
-use Cosmos\Framework\Module\ModuleRegistry;
-use Cosmos\Framework\Module\ModuleState;
 use Cosmos\UrlRewrite\Application\Service\UrlRewriter;
 use Cosmos\UrlRewrite\Domain\Exception\InvalidUrlRewrite;
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
-use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,12 +17,7 @@ final class UrlRewriteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $root = dirname(__DIR__, 4);
-        require_once $root.'/tests/Fixtures/url/Acme/Notes/NoteHandler.php';
-        $this->app->instance(ModuleRegistry::class, new ModuleRegistry(
-            [$root.'/modules', $root.'/tests/Fixtures/url'],
-            new ModuleState('/nonexistent'),
-        ));
+        $this->useFixtureModules('url');
     }
 
     public function test_entity_is_shown_under_its_path_and_old_paths_redirect(): void
@@ -87,8 +77,7 @@ final class UrlRewriteTest extends TestCase
 
     public function test_admin_manages_redirects(): void
     {
-        $user = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
-        $this->actingAs(AdminUserRecord::findOrFail($user->id), 'admin');
+        $this->signInAdmin();
 
         $this->get('/admin/url-rewrites/create')->assertOk()->assertSee('Redirect to');
         $this->post('/admin/url-rewrites', ['path' => 'old', 'redirect_to' => 'https://example.com/new', 'status' => 302])->assertRedirect();

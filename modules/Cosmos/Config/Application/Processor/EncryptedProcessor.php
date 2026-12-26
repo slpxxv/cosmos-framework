@@ -7,13 +7,13 @@ namespace Cosmos\Config\Application\Processor;
 use Cosmos\Config\Domain\Source\ValueProcessor;
 use Cosmos\Config\Domain\Structure\Field;
 use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 
 final readonly class EncryptedProcessor implements ValueProcessor
 {
     public const string MASK = '******';
 
-    public function __construct(private Encrypter $encrypter) {}
+    public function __construct(private StringEncrypter $encrypter) {}
 
     public function beforeSave(mixed $value, Field $field, ?string $current): ?string
     {

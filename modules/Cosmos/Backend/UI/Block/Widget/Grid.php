@@ -72,7 +72,7 @@ class Grid extends Template
 
         $keyword = trim($this->getKeyword());
         if ($keyword !== '' && $grid->searchable() !== []) {
-            $query->where(function ($q) use ($grid, $keyword) {
+            $query->where(function ($q) use ($grid, $keyword): void {
                 foreach ($grid->searchable() as $column) {
                     $q->orWhere($column, 'like', '%'.addcslashes($keyword, '%_\\').'%');
                 }

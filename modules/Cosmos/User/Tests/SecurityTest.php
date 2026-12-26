@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\User\Tests;
 
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
 use Cosmos\User\Application\Service\SaveRole;
 use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Cosmos\User\Infrastructure\Persistence\RoleRecord;
@@ -25,17 +23,10 @@ final class SecurityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->root = $this->user('root@example.com', 1);
+        $this->root = $this->createAdmin('root@example.com', 1);
         $this->managerRole = $this->app->make(SaveRole::class)
             ->handle(null, 'Managers', false, ['Cosmos_User::users_manage', 'Cosmos_User::roles_manage'])->id;
-        $this->manager = $this->user('manager@example.com', $this->managerRole);
-    }
-
-    private function user(string $email, int $role): AdminUserRecord
-    {
-        $saved = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'T', $email, $role, true, 'password123'));
-
-        return AdminUserRecord::findOrFail($saved->id);
+        $this->manager = $this->createAdmin('manager@example.com', $this->managerRole);
     }
 
     private function payload(string $email, int $role, ?string $password = 'password456'): array
@@ -55,7 +46,7 @@ final class SecurityTest extends TestCase
 
     public function test_cannot_take_over_or_delete_a_stronger_account(): void
     {
-        $this->user('second-root@example.com', 1);
+        $this->createAdmin('second-root@example.com', 1);
         $before = $this->root->password;
 
         $this->actingAs($this->manager, 'admin');

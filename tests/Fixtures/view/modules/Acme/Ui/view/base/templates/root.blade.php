@@ -1,1 +1,4 @@
-<title>{{ $title }}</title><body class="{{ implode(' ', $head->bodyClasses) }}">{!! $body !!}</body>
+<title>{{ $title }}</title>
+<body class="{{ implode(' ', $head->bodyClasses) }}">
+    {!! $body !!}
+</body>

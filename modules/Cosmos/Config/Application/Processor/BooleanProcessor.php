@@ -9,7 +9,7 @@ use Cosmos\Config\Domain\Structure\Field;
 
 final class BooleanProcessor implements ValueProcessor
 {
-    public function beforeSave(mixed $value, Field $field, ?string $current): ?string
+    public function beforeSave(mixed $value, Field $field, ?string $current): string
     {
         return filter_var($value, FILTER_VALIDATE_BOOL) ? '1' : '0';
     }

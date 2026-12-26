@@ -71,13 +71,13 @@ final readonly class FormHandler
             $rules[$field->name] = match ($field->type) {
                 'toggle' => ['required', 'boolean'],
                 'number' => [...$field->rules, 'numeric'],
-                'select' => [...$field->rules, Rule::in(array_map('strval', array_keys($field->options)))],
+                'select' => [...$field->rules, Rule::in(array_map(strval(...), array_keys($field->options)))],
                 'multiselect' => [...$field->rules, 'array'],
                 default => $field->rules,
             };
             if ($field->type === 'multiselect') {
                 $input[$field->name] ??= [];
-                $rules[$field->name.'.*'] = [Rule::in(array_map('strval', array_keys($field->options)))];
+                $rules[$field->name.'.*'] = [Rule::in(array_map(strval(...), array_keys($field->options)))];
             }
         }
 

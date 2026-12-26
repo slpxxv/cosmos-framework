@@ -8,11 +8,11 @@ use Cosmos\Framework\Module\ModuleRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 
-final class SegmentContext
+final readonly class SegmentContext
 {
     public function __construct(
-        private readonly Container $container,
-        private readonly ModuleRegistry $modules,
+        private Container $container,
+        private ModuleRegistry $modules,
     ) {}
 
     /** @return array<string, string> */
@@ -41,7 +41,7 @@ final class SegmentContext
         $segments = $this->all();
 
         foreach ($conditions as $code => $allowed) {
-            if (! in_array($segments[$code] ?? '', array_map('strval', (array) $allowed), true)) {
+            if (! in_array($segments[$code] ?? '', array_map(strval(...), (array) $allowed), true)) {
                 return false;
             }
         }

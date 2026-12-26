@@ -175,11 +175,9 @@ final class CacheManager
     /** @return array<string, array{enabled: bool, invalidated: bool}> */
     private function state(): array
     {
-        if ($this->state === null) {
-            $this->state = is_file($this->stateFile)
-                ? (array) json_decode((string) file_get_contents($this->stateFile), true)
-                : [];
-        }
+        $this->state ??= is_file($this->stateFile)
+            ? (array) json_decode((string) file_get_contents($this->stateFile), true)
+            : [];
 
         return $this->state;
     }

@@ -31,7 +31,7 @@ final class ViewSystemTest extends TestCase
         $this->app->instance(ModuleRegistry::class, new ModuleRegistry($fixtures.'/modules', new ModuleState('/nonexistent')));
         $this->app->instance(ThemeRegistry::class, new ThemeRegistry($fixtures.'/themes'));
         $this->app->instance(ScopeConfig::class, $this->app->make(StaticScopeConfig::class));
-        $this->app->instance(ThemeSelector::class, new class($this) implements ThemeSelector
+        $this->app->instance(ThemeSelector::class, new readonly class($this) implements ThemeSelector
         {
             public function __construct(private ViewSystemTest $test) {}
 
@@ -55,7 +55,7 @@ final class ViewSystemTest extends TestCase
 
         $this->assertStringContainsString('<title>Default title</title>', $html);
         $this->assertStringContainsString('parent-logo', $html, 'parent theme overrides the module template');
-        $this->assertMatchesRegularExpression('#<main class="content">\[first\]<p>Hello x3 x EXTRA Ada</p>\s*\[shared\]</main>#', $html);
+        $this->assertMatchesRegularExpression('#<main class="content">\[first\]<p>\s*Hello x3 x\s+EXTRA\s+Ada\s*</p>\s*\[shared\]</main>#', $html);
         $this->assertStringNotContainsString('[removed]', $html);
         $this->assertStringContainsString('page-layout-simple acme-index', $html);
     }

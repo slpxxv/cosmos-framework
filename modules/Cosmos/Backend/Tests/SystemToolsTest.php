@@ -6,9 +6,6 @@ namespace Cosmos\Backend\Tests;
 
 use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Framework\Module\ModuleRegistry;
-use Cosmos\User\Application\Service\AdminUserData;
-use Cosmos\User\Application\Service\SaveAdminUser;
-use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,13 +16,16 @@ final class SystemToolsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $stateFile = sys_get_temp_dir().'/cosmos-cache-test-'.uniqid().'.json';
+        $this->beforeApplicationDestroyed(function () use ($stateFile): void {
+            @unlink($stateFile);
+        });
         $this->app->instance(CacheManager::class, new CacheManager(
             $this->app['cache']->store(),
             $this->app->make(ModuleRegistry::class),
-            sys_get_temp_dir().'/cosmos-cache-test-'.uniqid().'.json',
+            $stateFile,
         ));
-        $user = $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Root', 'root@example.com', 1, true, 'password123'));
-        $this->actingAs(AdminUserRecord::findOrFail($user->id), 'admin');
+        $this->signInAdmin();
     }
 
     public function test_cache_page_and_mass_actions(): void

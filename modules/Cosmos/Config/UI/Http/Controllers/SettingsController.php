@@ -24,7 +24,7 @@ final readonly class SettingsController
         private Authorization $authorization,
     ) {}
 
-    public function edit(?string $section = null): Page|RedirectResponse
+    public function edit(?string $section = null): Page
     {
         $structure = $this->allowedStructure();
         $current = $section === null ? $structure->firstSection() : $this->section($structure, $section);

@@ -8,7 +8,7 @@ use Cosmos\Framework\View\Layout\Layout;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\HtmlString;
 
-abstract class AbstractBlock
+abstract class AbstractBlock implements \Stringable
 {
     protected ?Layout $layout = null;
 
@@ -91,7 +91,7 @@ abstract class AbstractBlock
     /** @return list<string> */
     public function getCacheTags(): array
     {
-        return array_values(array_map('strval', (array) $this->getData('cache_tags', [])));
+        return array_values(array_map(strval(...), (array) $this->getData('cache_tags', [])));
     }
 
     public function toHtml(): string

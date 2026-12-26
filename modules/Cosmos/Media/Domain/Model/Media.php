@@ -58,7 +58,7 @@ final class Media
     /** @param array<string, mixed> $data */
     public static function fromSnapshot(array $data): self
     {
-        $media = (new \ReflectionClass(self::class))->newInstanceWithoutConstructor();
+        $media = new \ReflectionClass(self::class)->newInstanceWithoutConstructor();
         foreach (['id', 'path', 'name', 'mime', 'size', 'width', 'height', 'alt'] as $property) {
             $media->{$property} = $data[$property];
         }

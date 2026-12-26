@@ -42,7 +42,7 @@ final class ConfigSetCommand extends Command
         $key = $path->group.'/'.$path->field;
         $value = $this->argument('value');
         if ($field->isMultiple() && is_string($value)) {
-            $value = array_map('trim', explode(',', $value));
+            $value = array_map(trim(...), explode(',', $value));
         }
 
         try {

@@ -7,12 +7,16 @@
             <option value="disable">{{ __('Disable') }}</option>
         </select>
         <button type="submit" class="btn btn--small">{{ __('Apply to selected') }}</button>
-        @error('types')<span class="field__error">{{ $message }}</span>@enderror
+        @error('types')
+            <span class="field__error">{{ $message }}</span>
+        @enderror
     </div>
     <table class="table">
         <thead>
             <tr>
-                <th style="width:1%"><input type="checkbox" class="check" data-check-all="types[]" aria-label="{{ __('Select all') }}"></th>
+                <th style="width: 1%">
+                    <input type="checkbox" class="check" data-check-all="types[]" aria-label="{{ __('Select all') }}" />
+                </th>
                 <th>{{ __('Cache type') }}</th>
                 <th>{{ __('Description') }}</th>
                 <th>{{ __('Code') }}</th>
@@ -20,24 +24,35 @@
             </tr>
         </thead>
         <tbody>
-        @foreach ($block->getTypes() as $type)
-            <tr>
-                <td><input type="checkbox" name="types[]" value="{{ $type->code }}" aria-label="{{ $type->label }}" @checked($block->isInvalidated($type->code))></td>
-                <td><strong>{{ $type->label }}</strong></td>
-                <td class="muted">{{ $type->description }}</td>
-                <td><code>{{ $type->code }}</code></td>
-                <td class="table__td--right">
-                    @if ($block->isInvalidated($type->code))
-                        <span class="badge badge--danger">{{ __('Invalidated') }}</span>
-                    @elseif ($block->isEnabled($type->code))
-                        <span class="badge badge--ok">{{ __('Enabled') }}</span>
-                    @else
-                        <span class="badge badge--off">{{ __('Disabled') }}</span>
-                    @endif
-                </td>
-            </tr>
-        @endforeach
+            @foreach ($block->getTypes() as $type)
+                <tr>
+                    <td>
+                        <input
+                            type="checkbox"
+                            name="types[]"
+                            value="{{ $type->code }}"
+                            aria-label="{{ $type->label }}"
+                            @checked($block->isInvalidated($type->code))
+                        />
+                    </td>
+                    <td><strong>{{ $type->label }}</strong></td>
+                    <td class="muted">{{ $type->description }}</td>
+                    <td><code>{{ $type->code }}</code></td>
+                    <td class="table__td--right">
+                        @if ($block->isInvalidated($type->code))
+                            <span class="badge badge--danger">{{ __('Invalidated') }}</span>
+                        @elseif ($block->isEnabled($type->code))
+                            <span class="badge badge--ok">{{ __('Enabled') }}</span>
+                        @else
+                            <span class="badge badge--off">{{ __('Disabled') }}</span>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
         </tbody>
     </table>
 </form>
-<p class="note">{{ __('These are Cosmos cache types. Laravel caches (routes, config, views) are managed with') }} <code>php artisan optimize:clear</code>.</p>
+<p class="note">
+    {{ __('These are Cosmos cache types. Laravel caches (routes, config, views) are managed with') }}
+    <code>php artisan optimize:clear</code>.
+</p>

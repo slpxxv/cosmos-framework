@@ -1,0 +1,27 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "check": "npm run lint && npm run types && npm run test:browser",
+        "lint": "biome check --error-on-warnings",
+        "lint:fix": "biome check --write",
+        "test:browser": "playwright test",
+        "types": "tsc"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
+        "@biomejs/biome": "^2.6.12",
+        "@inertiajs/react": "^3.12.0",
+        "@playwright/test": "^1.66.1",
+        "@types/node": "^26.6.12",
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.3.0",
+        "prettier": "^3.10.3",
+        "prettier-plugin-blade": "^3.3.3",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "typescript": "^7.1.2"
+    }
+}

@@ -26,7 +26,7 @@ final class Overview extends Template
     {
         $types = $this->cache->types();
         $disabled = count(array_filter(array_keys($types), fn ($t) => ! $this->cache->isEnabled($t)));
-        $invalidated = count(array_filter(array_keys($types), fn ($t) => $this->cache->isInvalidated($t)));
+        $invalidated = count(array_filter(array_keys($types), $this->cache->isInvalidated(...)));
 
         return [
             [

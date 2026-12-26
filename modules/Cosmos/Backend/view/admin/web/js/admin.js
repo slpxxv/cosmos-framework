@@ -1,6 +1,4 @@
 (() => {
-    'use strict';
-
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
     const changed = () => document.dispatchEvent(new Event('cosmos:sync'));
@@ -21,15 +19,22 @@
     let confirmed = null;
     document.addEventListener('click', (event) => {
         const trigger = event.target.closest('[data-confirm]');
-        if (!trigger || !dialog || trigger === confirmed) { confirmed = null; return; }
+        if (!trigger || !dialog || trigger === confirmed) {
+            confirmed = null;
+            return;
+        }
         event.preventDefault();
         $('[data-confirm-text]', dialog).textContent = trigger.dataset.confirm;
         dialog.showModal();
-        dialog.addEventListener('close', () => {
-            if (dialog.returnValue !== 'ok') return;
-            confirmed = trigger;
-            trigger.click();
-        }, { once: true });
+        dialog.addEventListener(
+            'close',
+            () => {
+                if (dialog.returnValue !== 'ok') return;
+                confirmed = trigger;
+                trigger.click();
+            },
+            { once: true },
+        );
     });
 
     const palette = $('#palette');
@@ -48,42 +53,64 @@
             const query = input.value.trim().toLowerCase();
             const matches = entries.filter((e) => `${e.context} ${e.label}`.toLowerCase().includes(query));
             selected = Math.min(selected, Math.max(matches.length - 1, 0));
-            list.replaceChildren(...matches.map((entry, index) => {
-                const li = document.createElement('li');
-                const a = Object.assign(document.createElement('a'), { href: entry.href, textContent: entry.label });
-                a.setAttribute('role', 'option');
-                a.setAttribute('aria-selected', String(index === selected));
-                if (entry.context) a.append(Object.assign(document.createElement('small'), { textContent: entry.context }));
-                li.append(a);
-                return li;
-            }));
+            list.replaceChildren(
+                ...matches.map((entry, index) => {
+                    const li = document.createElement('li');
+                    const a = Object.assign(document.createElement('a'), {
+                        href: entry.href,
+                        textContent: entry.label,
+                    });
+                    a.setAttribute('role', 'option');
+                    a.setAttribute('aria-selected', String(index === selected));
+                    if (entry.context)
+                        a.append(Object.assign(document.createElement('small'), { textContent: entry.context }));
+                    li.append(a);
+                    return li;
+                }),
+            );
             empty.hidden = matches.length > 0;
         };
-        const open = () => { input.value = ''; selected = 0; render(); palette.showModal(); input.focus(); };
+        const open = () => {
+            input.value = '';
+            selected = 0;
+            render();
+            palette.showModal();
+            input.focus();
+        };
 
-        $$('[data-palette-open]').forEach((button) => button.addEventListener('click', open));
+        $$('[data-palette-open]').forEach((button) => {
+            button.addEventListener('click', open);
+        });
         document.addEventListener('keydown', (event) => {
             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
                 event.preventDefault();
                 palette.open ? palette.close() : open();
             }
         });
-        input.addEventListener('input', () => { selected = 0; render(); });
+        input.addEventListener('input', () => {
+            selected = 0;
+            render();
+        });
         input.addEventListener('keydown', (event) => {
             const options = $$('a', list);
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 event.preventDefault();
-                selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % Math.max(options.length, 1);
-                options.forEach((a, i) => a.setAttribute('aria-selected', String(i === selected)));
+                selected =
+                    (selected + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % Math.max(options.length, 1);
+                options.forEach((a, i) => {
+                    a.setAttribute('aria-selected', String(i === selected));
+                });
                 options[selected]?.scrollIntoView({ block: 'nearest' });
             }
             if (event.key === 'Enter' && options[selected]) window.location = options[selected].href;
         });
-        palette.addEventListener('click', (event) => { if (event.target === palette) palette.close(); });
+        palette.addEventListener('click', (event) => {
+            if (event.target === palette) palette.close();
+        });
     }
 
     $$('[data-collapsible]').forEach((section) => {
-        const key = 'cosmos.collapse.' + section.dataset.collapsible;
+        const key = `cosmos.collapse.${section.dataset.collapsible}`;
         const toggle = $('[data-collapsible-toggle]', section);
         const stored = localStorage.getItem(key);
         if (stored !== null) section.classList.toggle('is-collapsed', stored === '1');
@@ -95,22 +122,31 @@
         });
     });
 
-    const syncInherit = () => $$('[data-inherit]').forEach((checkbox) => {
-        $$(`[data-inherit-target="${checkbox.dataset.inherit}"]`).forEach((input) => { input.disabled = checkbox.checked; });
-    });
+    const syncInherit = () =>
+        $$('[data-inherit]').forEach((checkbox) => {
+            $$(`[data-inherit-target="${checkbox.dataset.inherit}"]`).forEach((input) => {
+                input.disabled = checkbox.checked;
+            });
+        });
 
-    const valueOf = (id) => {
+    const fieldValue = (id) => {
         const input = document.getElementById(id);
         if (!input) return null;
         return input.type === 'checkbox' ? (input.checked ? '1' : '0') : input.value;
     };
-    const syncDepends = () => $$('[data-depends]').forEach((row) => {
-        const rules = JSON.parse(row.dataset.depends);
-        row.hidden = !Object.entries(rules).every(([id, values]) => [].concat(values).map(String).includes(valueOf(id)));
-    });
+    const syncDepends = () =>
+        $$('[data-depends]').forEach((row) => {
+            const rules = JSON.parse(row.dataset.depends);
+            row.hidden = !Object.entries(rules).every(([id, values]) =>
+                [].concat(values).map(String).includes(fieldValue(id)),
+            );
+        });
 
     document.addEventListener('change', changed);
-    document.addEventListener('cosmos:sync', () => { syncInherit(); syncDepends(); });
+    document.addEventListener('cosmos:sync', () => {
+        syncInherit();
+        syncDepends();
+    });
     changed();
 
     const bar = $('[data-unsaved-bar]');
@@ -119,14 +155,26 @@
         let initial = snapshot();
         let submitting = false;
         const dirty = () => !submitting && snapshot() !== initial;
-        const update = () => { if (bar) bar.hidden = !dirty(); };
+        const update = () => {
+            if (bar) bar.hidden = !dirty();
+        };
 
         form.addEventListener('input', update);
         form.addEventListener('change', () => setTimeout(update));
-        form.addEventListener('submit', () => { submitting = true; update(); });
+        form.addEventListener('submit', () => {
+            submitting = true;
+            update();
+        });
         $('[data-unsaved-save]', bar)?.addEventListener('click', () => form.requestSubmit());
-        $('[data-unsaved-discard]', bar)?.addEventListener('click', () => { form.reset(); changed(); initial = snapshot(); update(); });
-        window.addEventListener('beforeunload', (event) => { if (dirty()) event.preventDefault(); });
+        $('[data-unsaved-discard]', bar)?.addEventListener('click', () => {
+            form.reset();
+            changed();
+            initial = snapshot();
+            update();
+        });
+        window.addEventListener('beforeunload', (event) => {
+            if (dirty()) event.preventDefault();
+        });
     });
 
     document.addEventListener('click', (event) => {
@@ -140,17 +188,24 @@
     document.addEventListener('change', (event) => {
         const master = event.target.closest('[data-check-all]');
         if (!master) return;
-        master.form.querySelectorAll(`input[type=checkbox][name="${master.dataset.checkAll}"]`).forEach((box) => { box.checked = master.checked; });
+        master.form.querySelectorAll(`input[type=checkbox][name="${master.dataset.checkAll}"]`).forEach((box) => {
+            box.checked = master.checked;
+        });
     });
 
     $$('[data-tree]').forEach((tree) => {
         tree.addEventListener('change', (event) => {
             const box = event.target;
             if (box.type !== 'checkbox') return;
-            $$('ul input[type=checkbox]', box.closest('li')).forEach((child) => { child.checked = box.checked; });
+            $$('ul input[type=checkbox]', box.closest('li')).forEach((child) => {
+                child.checked = box.checked;
+            });
             if (box.checked) {
                 let li = box.closest('li').parentElement.closest('li');
-                while (li) { $(':scope > label input', li).checked = true; li = li.parentElement.closest('li'); }
+                while (li) {
+                    $(':scope > label input', li).checked = true;
+                    li = li.parentElement.closest('li');
+                }
             }
         });
     });

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Framework;
+namespace Tests\Feature;
 
 use Cosmos\Framework\Module\ModuleException;
 use Cosmos\Framework\Module\ModuleRegistry;
@@ -26,8 +26,8 @@ final class ModuleScheduleTest extends TestCase
 
     protected function tearDown(): void
     {
-        array_map('unlink', [$this->dir.'/Acme/Cron/module.json', $this->dir.'/Acme/Cron/etc/schedule.php']);
-        array_map('rmdir', [$this->dir.'/Acme/Cron/etc', $this->dir.'/Acme/Cron', $this->dir.'/Acme', $this->dir]);
+        array_map(unlink(...), [$this->dir.'/Acme/Cron/module.json', $this->dir.'/Acme/Cron/etc/schedule.php']);
+        array_map(rmdir(...), [$this->dir.'/Acme/Cron/etc', $this->dir.'/Acme/Cron', $this->dir.'/Acme', $this->dir]);
         parent::tearDown();
     }
 
@@ -58,7 +58,7 @@ final class ModuleScheduleTest extends TestCase
     {
         file_put_contents($this->dir.'/Acme/Cron/etc/schedule.php', "<?php return {$tasks};");
         $schedule = new Schedule;
-        (new ModuleSchedule(new ModuleRegistry($this->dir, new ModuleState('/nonexistent'))))->register($schedule);
+        new ModuleSchedule(new ModuleRegistry($this->dir, new ModuleState('/nonexistent')))->register($schedule);
 
         return $schedule->events();
     }

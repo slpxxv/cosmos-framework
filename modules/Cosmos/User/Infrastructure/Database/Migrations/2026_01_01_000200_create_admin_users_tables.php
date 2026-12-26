@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('admin_roles', function (Blueprint $table) {
+        Schema::create('admin_roles', function (Blueprint $table): void {
             $table->id();
             $table->string('name', 64)->unique();
             $table->boolean('all_resources')->default(false);
@@ -17,7 +17,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('admin_users', function (Blueprint $table) {
+        Schema::create('admin_users', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('role_id')->constrained('admin_roles')->restrictOnDelete();
             $table->string('name');

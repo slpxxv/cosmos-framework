@@ -1,1 +1,3 @@
-<ul class="tree" data-tree>{!! $block->renderNodes() !!}</ul>
+<ul class="tree" data-tree>
+    {!! $block->renderNodes() !!}
+</ul>

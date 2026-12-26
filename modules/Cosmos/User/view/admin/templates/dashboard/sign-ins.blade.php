@@ -9,13 +9,18 @@
     @else
         <table class="table">
             <tbody>
-            @foreach ($users as $user)
-                <tr class="is-clickable" data-href="{{ route('admin.users.edit', $user) }}">
-                    <td><strong>{{ $user->name }}</strong><br><span class="muted">{{ $user->email }}</span></td>
-                    <td>{{ $user->role?->name }}</td>
-                    <td class="table__td--right"><time datetime="{{ $user->last_login_at->toIso8601String() }}" title="{{ $user->last_login_at }}">{{ $user->last_login_at->diffForHumans() }}</time></td>
-                </tr>
-            @endforeach
+                @foreach ($users as $user)
+                    <tr class="is-clickable" data-href="{{ route('admin.users.edit', $user) }}">
+                        <td><strong>{{ $user->name }}</strong><br /><span class="muted">{{ $user->email }}</span></td>
+                        <td>{{ $user->role?->name }}</td>
+                        <td class="table__td--right">
+                            <time
+                                datetime="{{ $user->last_login_at->toIso8601String() }}"
+                                title="{{ $user->last_login_at }}"
+                            >{{ $user->last_login_at->diffForHumans() }}</time>
+                        </td>
+                    </tr>
+                @endforeach
             </tbody>
         </table>
     @endif

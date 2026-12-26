@@ -34,7 +34,7 @@ final class UrlRewritesGrid extends GridDefinition
         return ['path', 'redirect_to'];
     }
 
-    public function rowUrl(Model $row): ?string
+    public function rowUrl(Model $row): string
     {
         return route('admin.url-rewrites.edit', $row);
     }

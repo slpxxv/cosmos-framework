@@ -17,7 +17,7 @@ final class AuthenticateAdmin
         $guard = auth()->guard('admin');
         $user = $guard->user();
 
-        if ($user === null || ! $user->is_active) {
+        if ($user === null || ! $user->getAttribute('is_active')) {
             if ($user !== null) {
                 $guard->logout();
             }
@@ -40,8 +40,8 @@ final class AuthenticateAdmin
         }
 
         auth()->shouldUse('admin');
-        if ($user->locale) {
-            app()->setLocale($user->locale);
+        if ($locale = $user->getAttribute('locale')) {
+            app()->setLocale($locale);
         }
 
         return $next($request);

@@ -33,7 +33,7 @@ final class Arguments
     {
         foreach (self::MARKERS as $key => $type) {
             if (array_key_exists($key, $value)) {
-                return new Argument($type, (string) $value[$key], array_map('strval', (array) ($value['params'] ?? [])));
+                return new Argument($type, (string) $value[$key], array_map(strval(...), (array) ($value['params'] ?? [])));
             }
         }
 

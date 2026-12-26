@@ -11,10 +11,16 @@ export default function Intro({ site_name, admin_url, text, admin_label, reports
         <section className="intro">
             <h1>{site_name}</h1>
             <p>{text}</p>
-            <p><a href={admin_url}>{admin_label} →</a></p>
+            <p>
+                <a href={admin_url}>{admin_label} →</a>
+            </p>
             {reports.length > 0 && (
                 <ul>
-                    {reports.map((report) => <li key={report.url}><a href={report.url}>{report.label}</a></li>)}
+                    {reports.map((report) => (
+                        <li key={report.url}>
+                            <a href={report.url}>{report.label}</a>
+                        </li>
+                    ))}
                 </ul>
             )}
         </section>

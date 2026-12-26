@@ -22,6 +22,6 @@ final class AclTreeBlock extends Template
     {
         $role = $this->pageData('role');
 
-        return in_array($id, (array) old('resources', $role?->resources ?? []), true);
+        return in_array($id, (array) old('resources', $role->resources ?? []), true);
     }
 }

@@ -47,7 +47,7 @@ final class MediaGrid extends GridDefinition
         return ['name', 'alt'];
     }
 
-    public function rowUrl(Model $row): ?string
+    public function rowUrl(Model $row): string
     {
         return route('admin.media.edit', $row);
     }

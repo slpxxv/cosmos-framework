@@ -12,7 +12,7 @@ final class ListProcessor implements ValueProcessor
     public function beforeSave(mixed $value, Field $field, ?string $current): ?string
     {
         $items = is_array($value) ? $value : explode(',', (string) $value);
-        $items = array_values(array_filter(array_map('trim', $items), fn ($v) => $v !== ''));
+        $items = array_values(array_filter(array_map(trim(...), $items), fn ($v) => $v !== ''));
 
         return $items === [] ? null : implode(',', $items);
     }
