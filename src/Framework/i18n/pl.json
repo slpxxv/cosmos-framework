@@ -30,5 +30,7 @@
     "Rendered storefront pages, one copy per customer segment.": "Wyrenderowane strony sklepu, jedna kopia na segment klientów.",
     "The given data was invalid.": "Przesłane dane są nieprawidłowe.",
     "(and :count more error)": "(i jeszcze :count błąd)",
-    "(and :count more errors)": "(oraz pozostałe błędy: :count)"
+    "(and :count more errors)": "(oraz pozostałe błędy: :count)",
+    "Your session expired. Send the form again.": "Sesja wygasła. Wyślij formularz ponownie.",
+    "Too many requests. Wait a moment before trying again.": "Zbyt wiele żądań. Odczekaj chwilę i spróbuj ponownie."
 }

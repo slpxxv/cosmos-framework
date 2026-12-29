@@ -35,6 +35,22 @@ final class TranslationTest extends TestCase
         $this->post('/admin/users', [])->assertSessionHasErrors(['name' => $required]);
     }
 
+    public function test_errors_under_the_fields_of_forms_are_polish(): void
+    {
+        app()->setLocale('pl');
+        $required = fn (string $field) => $this->polish('validation.required', ['attribute' => $this->polish("validation.attributes.{$field}")]);
+
+        $this->post('/admin/login', [])->assertSessionHasErrors(['email' => $required('email'), 'password' => $required('password')]);
+        $this->post('/admin/password/email', [])->assertSessionHasErrors(['email' => $required('email')]);
+        $this->post('/admin/password/reset', [])->assertSessionHasErrors(['email' => $required('email'), 'password' => $required('password')]);
+        $this->from('/admin/login')->followingRedirects()->post('/admin/login', ['email' => 'no@example.com', 'password' => 'wrong'])
+            ->assertSee('id="email-error"', false)->assertSee($this->polish('The email or password is incorrect.'));
+
+        $this->followRedirects = false;
+        $this->signInPolishAdmin();
+        $this->put('/admin/email-templates/anything', [])->assertSessionHasErrors(['subject' => $required('subject'), 'body' => $required('body')]);
+    }
+
     public function test_a_broken_rule_is_shown_translated_and_logged_in_english(): void
     {
         $admin = $this->signInPolishAdmin();
