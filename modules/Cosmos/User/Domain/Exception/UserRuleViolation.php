@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\User\Domain\Exception;
 
-use DomainException;
+use Cosmos\Framework\Translation\TranslatableException;
 
-final class UserRuleViolation extends DomainException {}
+final class UserRuleViolation extends TranslatableException {}

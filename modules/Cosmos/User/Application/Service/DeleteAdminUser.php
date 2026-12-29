@@ -19,7 +19,7 @@ final readonly class DeleteAdminUser
     public function handle(int $id, ?int $actingUserId): void
     {
         if ($id === $actingUserId) {
-            throw new UserRuleViolation('You cannot delete your own account.');
+            throw UserRuleViolation::because('You cannot delete your own account.');
         }
 
         $user = $this->users->find($id);
@@ -33,7 +33,7 @@ final readonly class DeleteAdminUser
 
         $isSuperuser = $user->isActive() && ($this->roles->find($user->roleId())?->grantsAll() ?? false);
         if ($isSuperuser && $this->users->countActiveSuperusers(exceptId: $id) === 0) {
-            throw new UserRuleViolation('The last active user with full access cannot be deleted.');
+            throw UserRuleViolation::because('The last active user with full access cannot be deleted.');
         }
 
         $this->users->delete($id);

@@ -23,7 +23,7 @@ final class AuthenticateAdmin
             }
 
             return $request->expectsJson()
-                ? response()->json(['message' => 'Unauthenticated.'], 401)
+                ? response()->json(['message' => __('Unauthenticated.')], 401)
                 : redirect()->guest(route('admin.login'));
         }
 
@@ -35,7 +35,7 @@ final class AuthenticateAdmin
             $request->session()->invalidate();
 
             return $request->expectsJson()
-                ? response()->json(['message' => 'Unauthenticated.'], 401)
+                ? response()->json(['message' => __('Unauthenticated.')], 401)
                 : redirect()->guest(route('admin.login'));
         }
 

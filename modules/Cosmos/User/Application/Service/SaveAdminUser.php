@@ -23,21 +23,21 @@ final readonly class SaveAdminUser
 
     public function handle(AdminUserData $data, ?int $actingUserId = null): AdminUser
     {
-        $role = $this->roles->find($data->roleId) ?? throw new InvalidAdminUser('Selected role does not exist.');
+        $role = $this->roles->find($data->roleId) ?? throw InvalidAdminUser::because('Selected role does not exist.');
 
         $this->ceiling->assertCovers($actingUserId, $role);
 
         if ($this->users->emailTaken($data->email, $data->id)) {
-            throw new InvalidAdminUser(sprintf('Email %s is already used by another user.', $data->email));
+            throw InvalidAdminUser::because('Email :email is already used by another user.', ['email' => $data->email]);
         }
         if ($data->id === null && ($data->password === null || $data->password === '')) {
-            throw new InvalidAdminUser('A password is required for new users.');
+            throw InvalidAdminUser::because('A password is required for new users.');
         }
 
         if ($data->id === null) {
             $user = new AdminUser(null, $data->name, $data->email, $role->id, $data->active, $data->locale);
         } else {
-            $user = $this->users->find($data->id) ?? throw new InvalidAdminUser('User not found.');
+            $user = $this->users->find($data->id) ?? throw InvalidAdminUser::because('User not found.');
             if ($current = $this->roles->find($user->roleId())) {
                 $this->ceiling->assertCovers($actingUserId, $current);
             }
@@ -61,7 +61,7 @@ final readonly class SaveAdminUser
         $staysSuperuser = $data->active && $newRoleGrantsAll;
 
         if ($wasSuperuser && ! $staysSuperuser && $this->users->countActiveSuperusers(exceptId: $user->id) === 0) {
-            throw new UserRuleViolation('This is the last active user with full access; it must stay active with a full-access role.');
+            throw UserRuleViolation::because('This is the last active user with full access; it must stay active with a full-access role.');
         }
     }
 }

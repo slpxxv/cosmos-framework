@@ -23,7 +23,7 @@ final class UrlRewrite
     public static function forEntity(string $path, string $type, int $entityId): self
     {
         if (preg_match('/^[a-z0-9_]{1,64}$/', $type) !== 1) {
-            throw new InvalidUrlRewrite('Entity type: lowercase letters, digits and underscores.');
+            throw InvalidUrlRewrite::because('Entity type: lowercase letters, digits and underscores.');
         }
         $rewrite = new self(null);
         $rewrite->path = Path::normalize($path);
@@ -80,14 +80,14 @@ final class UrlRewrite
     public function redirectTo(string $to, int $status = 301): void
     {
         if (! in_array($status, [301, 302], true)) {
-            throw new InvalidUrlRewrite('Redirect status must be 301 or 302.');
+            throw InvalidUrlRewrite::because('Redirect status must be 301 or 302.');
         }
         $to = trim($to);
         if (preg_match('#^https?://[^\s]+$#i', $to) !== 1) {
             $to = trim($to, '/') === '' ? '/' : Path::normalize($to);
         }
         if ($to === $this->path) {
-            throw new InvalidUrlRewrite('A path cannot redirect to itself.');
+            throw InvalidUrlRewrite::because('A path cannot redirect to itself.');
         }
         $this->redirectTo = $to;
         $this->status = $status;

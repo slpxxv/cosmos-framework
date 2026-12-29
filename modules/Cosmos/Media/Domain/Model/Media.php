@@ -40,7 +40,7 @@ final class Media
     {
         $name = trim($name);
         if ($name === '' || mb_strlen($name) > 191 || mb_strlen($alt) > 255) {
-            throw new InvalidMedia('A file needs a name of up to 191 characters and an alt text of up to 255.');
+            throw InvalidMedia::because('A file needs a name of up to 191 characters and an alt text of up to 255.');
         }
         $this->name = $name;
         $this->alt = trim($alt);

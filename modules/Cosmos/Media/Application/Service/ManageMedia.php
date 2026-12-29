@@ -20,7 +20,7 @@ final readonly class ManageMedia
 
     public function describe(int $id, string $name, string $alt): Media
     {
-        $media = $this->media->find($id) ?? throw new InvalidMedia('File not found.');
+        $media = $this->media->find($id) ?? throw InvalidMedia::because('File not found.');
         $media->describe($name, $alt);
         $saved = $this->media->save($media);
         $this->cache->flushTags("media:{$id}");

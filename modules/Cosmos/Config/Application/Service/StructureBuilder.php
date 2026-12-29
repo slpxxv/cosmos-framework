@@ -16,7 +16,8 @@ use InvalidArgumentException;
 
 final class StructureBuilder
 {
-    private ?SettingsStructure $structure = null;
+    /** @var array<string, SettingsStructure> by locale: the labels are translated */
+    private array $structures = [];
 
     public function __construct(
         private readonly ModuleRegistry $modules,
@@ -25,13 +26,14 @@ final class StructureBuilder
 
     public function get(): SettingsStructure
     {
-        if ($this->structure !== null) {
-            return $this->structure;
+        $locale = app()->getLocale();
+        if (isset($this->structures[$locale])) {
+            return $this->structures[$locale];
         }
 
         $raw = $this->cache->remember('structure', 'settings', fn () => $this->merge());
 
-        return $this->structure = $this->build($raw);
+        return $this->structures[$locale] = $this->build($raw);
     }
 
     /** @return array{tabs: array<string, array>, sections: array<string, array>} */

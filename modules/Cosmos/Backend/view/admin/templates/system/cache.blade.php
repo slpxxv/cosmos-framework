@@ -31,12 +31,12 @@
                             type="checkbox"
                             name="types[]"
                             value="{{ $type->code }}"
-                            aria-label="{{ $type->label }}"
+                            aria-label="{{ __($type->label) }}"
                             @checked($block->isInvalidated($type->code))
                         />
                     </td>
-                    <td><strong>{{ $type->label }}</strong></td>
-                    <td class="muted">{{ $type->description }}</td>
+                    <td><strong>{{ __($type->label) }}</strong></td>
+                    <td class="muted">{{ __($type->description) }}</td>
                     <td><code>{{ $type->code }}</code></td>
                     <td class="table__td--right">
                         @if ($block->isInvalidated($type->code))

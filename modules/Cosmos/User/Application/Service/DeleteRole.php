@@ -22,7 +22,7 @@ final readonly class DeleteRole
 
         $count = $this->roles->countUsers($id);
         if ($count > 0) {
-            throw new UserRuleViolation(sprintf('The role is assigned to %d user(s); reassign them first.', $count));
+            throw UserRuleViolation::because('The role is assigned to :count user(s); reassign them first.', ['count' => $count]);
         }
         $this->roles->delete($id);
     }

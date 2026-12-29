@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\Email\Domain\Exception;
 
-use DomainException;
+use Cosmos\Framework\Translation\TranslatableException;
 
-final class InvalidEmailTemplate extends DomainException {}
+final class InvalidEmailTemplate extends TranslatableException {}

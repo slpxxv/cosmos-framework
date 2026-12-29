@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Cosmos\Backend\Application\Service;
 
+use Cosmos\Framework\Translation\TranslatableException;
 use Illuminate\Contracts\Session\Session;
+use Throwable;
 
 final readonly class Messages
 {
@@ -20,6 +22,12 @@ final readonly class Messages
     public function error(string $text): void
     {
         $this->add('error', $text);
+    }
+
+    /** An error shown in the language of the administrator when the exception allows it. */
+    public function exception(Throwable $e): void
+    {
+        $this->error($e instanceof TranslatableException ? $e->translated() : $e->getMessage());
     }
 
     public function warning(string $text): void

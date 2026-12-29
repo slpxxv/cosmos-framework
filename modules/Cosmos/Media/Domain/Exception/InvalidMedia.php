@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\Media\Domain\Exception;
 
-use DomainException;
+use Cosmos\Framework\Translation\TranslatableException;
 
-final class InvalidMedia extends DomainException {}
+final class InvalidMedia extends TranslatableException {}

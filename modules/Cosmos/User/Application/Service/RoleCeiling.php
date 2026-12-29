@@ -26,7 +26,7 @@ final readonly class RoleCeiling
         $actorRole = $actor?->isActive() ? $this->roles->find($actor->roleId()) : null;
 
         if (! $actorRole?->covers($role)) {
-            throw new UserRuleViolation('You cannot manage access that exceeds your own.');
+            throw UserRuleViolation::because('You cannot manage access that exceeds your own.');
         }
     }
 }
