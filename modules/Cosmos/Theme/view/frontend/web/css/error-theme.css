@@ -1,0 +1,9 @@
+:root {
+    --error-bg: #fff;
+    --error-fg: #1b1c1f;
+    --error-muted: #6b6e75;
+    --error-line: #e4e4e7;
+    --error-accent: #1b1c1f;
+    --error-accent-fg: #fff;
+    --error-font: -apple-system, "Segoe UI", system-ui, sans-serif;
+}

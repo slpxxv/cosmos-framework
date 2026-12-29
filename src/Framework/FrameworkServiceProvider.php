@@ -9,6 +9,7 @@ use Cosmos\Framework\Acl\Authorization;
 use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Framework\Config\ScopeConfig;
 use Cosmos\Framework\Config\StaticScopeConfig;
+use Cosmos\Framework\Error\ErrorPageResponse;
 use Cosmos\Framework\Http\SecurityHeaders;
 use Cosmos\Framework\Module\ModuleRegistry;
 use Cosmos\Framework\Module\ModuleServiceProvider;
@@ -48,6 +49,8 @@ final class FrameworkServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../../config/cosmos.php', 'cosmos');
 
         $this->app->make(Router::class)->middlewareGroup('admin', []);
+        // Here, not in boot(): the error pages must be found when booting the application fails.
+        $this->registerErrorViews();
 
         $this->app->singletonIf(ScopeConfig::class, StaticScopeConfig::class);
         $this->app->singletonIf(Authorization::class, AllowAll::class);
@@ -73,6 +76,7 @@ final class FrameworkServiceProvider extends ServiceProvider
         if (config('cosmos.frontend.renderer') === 'react') {
             $router->pushMiddlewareToGroup('web', Middleware::class);
         }
+        $kernel->prependMiddleware(ErrorPageResponse::class);
         $kernel->pushMiddleware(SecurityHeaders::class);
         $kernel->pushMiddleware(CachePage::class);
 
@@ -84,6 +88,16 @@ final class FrameworkServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands(self::COMMANDS);
             $this->optimizes(optimize: 'cosmos:module:cache', clear: 'cosmos:module:clear', key: 'cosmos-modules');
+        }
+    }
+
+    /** Laravel looks for errors/{status} in these paths; the views of the application come first. */
+    private function registerErrorViews(): void
+    {
+        $config = $this->app->make('config');
+        $paths = (array) $config->get('view.paths');
+        if (! in_array(__DIR__.'/Error/views', $paths, true)) {
+            $config->set('view.paths', [...$paths, __DIR__.'/Error/views']);
         }
     }
 

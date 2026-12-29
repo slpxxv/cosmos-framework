@@ -64,7 +64,8 @@ final readonly class CachePage
 
         $response = $next($request);
 
-        if (! $request->hasSession()) {
+        // After a server error the database or the cache may be gone; nothing more is read for it.
+        if (! $request->hasSession() || $response->getStatusCode() >= 500) {
             return $response;
         }
 
