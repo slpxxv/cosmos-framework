@@ -8,6 +8,7 @@ use Cosmos\Config\Application\Processor\ProcessorResolver;
 use Cosmos\Config\Domain\Event\SettingsSaved;
 use Cosmos\Config\Domain\Model\Scope;
 use Cosmos\Config\Domain\Repository\ConfigValueRepository;
+use Cosmos\Config\Domain\Repository\SavesManyValues;
 use Cosmos\Config\Domain\Structure\Field;
 use Cosmos\Config\Domain\Structure\Section;
 use Cosmos\Framework\Cache\CacheManager;
@@ -49,20 +50,31 @@ final readonly class SaveSettings
 
         $changed = $this->db->transaction(function () use ($fields, $values, $inherit, $scope): array {
             $changed = [];
+            $existing = $this->repository->allIn($scope);
+            $writes = [];
             foreach ($inherit as $key) {
-                if (isset($fields[$key]) && $this->repository->has($fields[$key]->path, $scope)) {
+                if (isset($fields[$key]) && array_key_exists($fields[$key]->path->value, $existing)) {
                     $this->repository->delete($fields[$key]->path, $scope);
+                    unset($existing[$fields[$key]->path->value]);
                     $changed[] = $fields[$key]->path->value;
                 }
             }
 
             foreach ($values as $key => $value) {
                 $field = $fields[$key];
-                $current = $this->repository->find($field->path, $scope);
+                $current = $existing[$field->path->value] ?? null;
                 $stored = $this->processors->for($field)->beforeSave($value, $field, $current);
-                if ($stored !== $current || ! $this->repository->has($field->path, $scope)) {
-                    $this->repository->save($field->path, $scope, $stored);
+                if ($stored !== $current || ! array_key_exists($field->path->value, $existing)) {
+                    $writes[$field->path->value] = [$field->path, $stored];
                     $changed[] = $field->path->value;
+                }
+            }
+
+            if ($this->repository instanceof SavesManyValues) {
+                $this->repository->saveMany($scope, array_map(fn (array $write) => $write[1], $writes));
+            } else {
+                foreach ($writes as [$path, $value]) {
+                    $this->repository->save($path, $scope, $value);
                 }
             }
 
