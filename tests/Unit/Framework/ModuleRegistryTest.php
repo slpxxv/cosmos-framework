@@ -74,4 +74,24 @@ final class ModuleRegistryTest extends TestCase
         $this->expectExceptionMessage('Circular module sequence');
         (new DependencySorter)->sort(['A_A' => $a, 'B_B' => $b]);
     }
+
+    public function test_cached_manifests_are_used_until_the_sources_change(): void
+    {
+        $modules = dirname(__DIR__, 2).'/Fixtures/modules';
+        $file = sys_get_temp_dir().'/cosmos-manifests-'.uniqid().'.php';
+
+        try {
+            $this->assertSame(3, $this->registry()->writeCache($file));
+            file_put_contents($file, str_replace("'1.0.0'", "'9.9.9'", (string) file_get_contents($file)));
+
+            $cached = new ModuleRegistry($modules, new ModuleState($this->stateFile), cacheFile: $file);
+            $this->assertSame(['Acme_Base', 'Acme_Shop', 'Acme_Blog'], array_keys($cached->enabled()));
+            $this->assertSame('9.9.9', $cached->get('Acme_Shop')->version);
+
+            $moved = new ModuleRegistry([$modules, '/nonexistent'], new ModuleState($this->stateFile), cacheFile: $file);
+            $this->assertSame('1.0.0', $moved->get('Acme_Shop')->version);
+        } finally {
+            @unlink($file);
+        }
+    }
 }

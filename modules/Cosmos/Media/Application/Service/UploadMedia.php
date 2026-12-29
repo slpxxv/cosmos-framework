@@ -8,6 +8,8 @@ use Cosmos\Media\Domain\Exception\InvalidMedia;
 use Cosmos\Media\Domain\Model\Media;
 use Cosmos\Media\Domain\Repository\MediaRepository;
 use Cosmos\Media\Domain\Repository\MediaStorage;
+use Cosmos\Media\Domain\Repository\ResizesImages;
+use Throwable;
 
 final readonly class UploadMedia
 {
@@ -45,6 +47,16 @@ final readonly class UploadMedia
 
         $path = $this->storage->put($sourceFile, $extension);
 
-        return $this->media->save(new Media(null, $path, $name, $mime, $size, $width, $height, $alt));
+        $media = $this->media->save(new Media(null, $path, $name, $mime, $size, $width, $height, $alt));
+        if ($width !== null && $this->storage instanceof ResizesImages) {
+            try {
+                $this->storage->createVariants($media, ...array_map(intval(...), (array) config('cosmos.media.widths')));
+            } catch (Throwable $e) {
+                // The file is stored; a missing copy is made when it is first requested.
+                report($e);
+            }
+        }
+
+        return $media;
     }
 }

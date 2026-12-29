@@ -25,6 +25,11 @@ return [
         'enabled' => env('COSMOS_PAGE_CACHE', true),
         'ttl' => (int) env('COSMOS_PAGE_CACHE_TTL', 3600),
         'skip_guards' => ['admin', 'web'],
+        // Query parameters that do not make a separate copy of a page (Blade renderer only).
+        'ignored_parameters' => [
+            'utm_*', 'gclid', 'gclsrc', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'msclkid', 'ttclid', 'twclid',
+            'yclid', 'li_fat_id', 'igshid', 'mc_cid', 'mc_eid', '_gl',
+        ],
     ],
 
     'media' => [
@@ -33,6 +38,7 @@ return [
         'widths' => [320, 640, 1024, 1600],
     ],
 
+    // Cron of a task by its ID, false to turn it off; "cosmos_cache_prune" is the daily cache cleanup.
     'schedule' => [],
 
     'settings' => [],

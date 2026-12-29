@@ -12,6 +12,9 @@ use InvalidArgumentException;
 
 final class CacheManager
 {
+    /** Entries left behind by a flush expire and can be pruned. */
+    private const int LIFETIME = 2_592_000;
+
     private const array CORE_TYPES = [
         'config' => ['label' => 'Configuration', 'description' => 'Merged system settings and module defaults.'],
         'layout' => ['label' => 'Layouts', 'description' => 'Merged layout files per handle and theme.'],
@@ -74,9 +77,15 @@ final class CacheManager
         }
 
         $value = $callback();
-        $this->store->forever($cacheKey, $value);
+        $this->store->put($cacheKey, $value, self::LIFETIME);
 
         return $value;
+    }
+
+    /** The start of every key of the current generation of a type. */
+    public function keyPrefix(string $type): string
+    {
+        return $this->key($type, '');
     }
 
     public function get(string $type, string $key): mixed
@@ -101,6 +110,22 @@ final class CacheManager
     public function tagVersion(string $tag): string
     {
         return (string) $this->store->get($this->tagKey($tag), '');
+    }
+
+    /**
+     * @param  list<string>  $tags
+     * @return array<string, string>
+     */
+    public function tagVersions(array $tags): array
+    {
+        $found = $tags === [] ? [] : $this->store->many(array_map($this->tagKey(...), $tags));
+
+        $versions = [];
+        foreach ($tags as $tag) {
+            $versions[$tag] = (string) ($found[$this->tagKey($tag)] ?? '');
+        }
+
+        return $versions;
     }
 
     private function tagKey(string $tag): string
@@ -157,7 +182,21 @@ final class CacheManager
 
     private function generation(string $type): int
     {
-        return $this->generations[$type] ??= (int) $this->store->get($this->generationKey($type), 1);
+        if (isset($this->generations[$type])) {
+            return $this->generations[$type];
+        }
+
+        if (! isset(self::CORE_TYPES[$type])) {
+            return $this->generations[$type] = (int) $this->store->get($this->generationKey($type), 1);
+        }
+
+        $types = array_keys(array_diff_key(self::CORE_TYPES, $this->generations));
+        $found = $this->store->many(array_map($this->generationKey(...), $types));
+        foreach ($types as $core) {
+            $this->generations[$core] = (int) ($found[$this->generationKey($core)] ?? 1);
+        }
+
+        return $this->generations[$type];
     }
 
     private function generationKey(string $type): string

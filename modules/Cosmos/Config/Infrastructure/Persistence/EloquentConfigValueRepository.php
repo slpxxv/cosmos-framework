@@ -7,9 +7,10 @@ namespace Cosmos\Config\Infrastructure\Persistence;
 use Cosmos\Config\Domain\Model\ConfigPath;
 use Cosmos\Config\Domain\Model\Scope;
 use Cosmos\Config\Domain\Repository\ConfigValueRepository;
+use Cosmos\Config\Domain\Repository\SavesManyValues;
 use Illuminate\Database\Eloquent\Builder;
 
-final class EloquentConfigValueRepository implements ConfigValueRepository
+final class EloquentConfigValueRepository implements ConfigValueRepository, SavesManyValues
 {
     public function allIn(Scope $scope): array
     {
@@ -35,6 +36,19 @@ final class EloquentConfigValueRepository implements ConfigValueRepository
             ['scope' => $scope->type, 'scope_id' => $scope->id, 'path' => $path->value],
             ['value' => $value],
         );
+    }
+
+    public function saveMany(Scope $scope, array $values): void
+    {
+        if ($values === []) {
+            return;
+        }
+
+        $rows = [];
+        foreach ($values as $path => $value) {
+            $rows[] = ['scope' => $scope->type, 'scope_id' => $scope->id, 'path' => (string) $path, 'value' => $value];
+        }
+        ConfigValueRecord::query()->upsert($rows, ['scope', 'scope_id', 'path'], ['value', 'updated_at']);
     }
 
     public function delete(ConfigPath $path, Scope $scope): void

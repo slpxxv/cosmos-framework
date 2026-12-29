@@ -10,6 +10,7 @@ use Cosmos\Config\Domain\Model\Scope;
 use Cosmos\Config\Infrastructure\Persistence\ConfigValueRecord;
 use Cosmos\Framework\Config\ScopeConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -45,6 +46,22 @@ final class SettingsTest extends TestCase
         $this->assertSame(['general/site/name', 'general/locale/code'], $changed);
         $this->assertSame('Orbit', $this->config()->getValue('general/site/name'));
         Event::assertDispatched(SettingsSaved::class, fn (SettingsSaved $e) => $e->section === 'general');
+    }
+
+    public function test_fields_are_read_and_written_in_one_query_each(): void
+    {
+        $save = $this->app->make(SaveSettings::class);
+        $save->handle('general', ['site/name' => 'Old']);
+        DB::enableQueryLog();
+
+        $changed = $save->handle('general', ['site/name' => 'Orbit', 'locale/code' => 'pl', 'locale/timezone' => 'UTC']);
+
+        $this->assertSame(['general/site/name', 'general/locale/code', 'general/locale/timezone'], $changed);
+        $queries = array_filter(DB::getQueryLog(), fn (array $q) => str_contains($q['query'], 'config_values'));
+        $this->assertCount(2, $queries);
+        $this->assertSame(3, ConfigValueRecord::query()->count());
+        $this->assertSame('Orbit', $this->config()->getValue('general/site/name'));
+        $this->assertSame([], $save->handle('general', ['site/name' => 'Orbit', 'locale/code' => 'pl']));
     }
 
     public function test_inherit_removes_stored_value(): void

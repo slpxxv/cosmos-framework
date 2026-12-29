@@ -16,7 +16,7 @@ final class UpgradeCommand extends Command
 
     public function handle(): int
     {
-        foreach (['config:clear', 'route:clear', 'view:clear', 'event:clear'] as $command) {
+        foreach (['config:clear', 'route:clear', 'view:clear', 'event:clear', 'cosmos:module:clear'] as $command) {
             $this->callSilent($command);
         }
 
@@ -29,6 +29,7 @@ final class UpgradeCommand extends Command
         }
 
         $this->call('cosmos:cache:flush');
+        $this->call('cosmos:cache:prune');
 
         if ($this->laravel->isProduction() || is_file(config('cosmos.static_path').'/deployed_version.txt')) {
             $this->call('cosmos:static:deploy');

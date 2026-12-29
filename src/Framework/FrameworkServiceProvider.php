@@ -27,12 +27,15 @@ final class FrameworkServiceProvider extends ServiceProvider
     /** @var list<class-string> */
     private const array COMMANDS = [
         Console\ModuleStatusCommand::class,
+        Console\ModuleCacheCommand::class,
+        Console\ModuleClearCommand::class,
         Console\ModuleEnableCommand::class,
         Console\ModuleDisableCommand::class,
         Console\MakeModuleCommand::class,
         Console\CacheStatusCommand::class,
         Console\CacheFlushCommand::class,
         Console\CacheToggleCommand::class,
+        Console\CachePruneCommand::class,
         Console\StaticDeployCommand::class,
         Console\InstallCommand::class,
         Console\UpgradeCommand::class,
@@ -73,10 +76,22 @@ final class FrameworkServiceProvider extends ServiceProvider
         $kernel->pushMiddleware(SecurityHeaders::class);
         $kernel->pushMiddleware(CachePage::class);
 
-        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $this->app->make(ModuleSchedule::class)->register($schedule));
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $this->app->make(ModuleSchedule::class)->register($schedule);
+            $this->scheduleCachePruning($schedule);
+        });
 
         if ($this->app->runningInConsole()) {
             $this->commands(self::COMMANDS);
+            $this->optimizes(optimize: 'cosmos:module:cache', clear: 'cosmos:module:clear', key: 'cosmos-modules');
+        }
+    }
+
+    private function scheduleCachePruning(Schedule $schedule): void
+    {
+        $cron = ((array) config('cosmos.schedule'))['cosmos_cache_prune'] ?? '17 3 * * *';
+        if (is_string($cron)) {
+            $schedule->command('cosmos:cache:prune')->name('cosmos_cache_prune')->cron($cron)->withoutOverlapping();
         }
     }
 }

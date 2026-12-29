@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+Before updating: run `php artisan cosmos:upgrade` (new database indexes), then `php artisan optimize` in production. Pruning needs the Laravel scheduler (`schedule:run`).
+
+- Admin grids build their columns once per request instead of once per row.
+- The page cache reads tag versions in one query, and the generations of the core cache types in one query. Admin paths no longer look up the page cache.
+- Tracking parameters (`utm_*`, `gclid`, `fbclid` and others) no longer make separate copies of a page with the Blade renderer; set `cosmos.page_cache.ignored_parameters` to change the list, `[]` to turn it off. A page that prints such a parameter is not shared.
+- New command `cosmos:cache:prune`, scheduled daily (`cosmos_cache_prune` in `cosmos.schedule`) and run by `cosmos:upgrade`. It deletes expired and flushed entries of a database or file cache store. Cached entries other than pages now expire after 30 days.
+- Resized images are made on upload and, for older files, by their own request (`/media-variant/{media}/{width}`), no longer while a page is rendered.
+- `EloquentMediaRepository::findMany()`; the image block accepts a `media` argument.
+- `cosmos:module:cache` caches module manifests for web requests and is part of `php artisan optimize`. Files in `etc/` are looked for once per request.
+- New indexes on `url_rewrites.redirect_to`, `admin_users.role_id` and `admin_users.last_login_at`.
+- Settings are saved with one read and one write.
+- The admin menu is built once per request.
+- A visitor without a session who gets "not found" or a redirect from URL rewrites no longer leaves a stored session.
+
 ## 0.1.1 (2026-12-26)
 
 Before updating: the `intl` PHP extension is now required.
