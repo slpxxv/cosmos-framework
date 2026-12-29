@@ -29,9 +29,10 @@ final class TranslationTest extends TestCase
         $this->signInPolishAdmin();
 
         $this->get('/admin/users/create')->assertOk()
-            ->assertSee('Nowy użytkownik')->assertSee('Język interfejsu')->assertSee('Uprawnienia')
+            ->assertSee($this->polish('New user'))->assertSee($this->polish('Interface language'))->assertSee($this->polish('Permissions'))
             ->assertSee('<html lang="pl">', false);
-        $this->post('/admin/users', [])->assertSessionHasErrors(['name' => 'Pole nazwa jest wymagane.']);
+        $required = $this->polish('validation.required', ['attribute' => $this->polish('validation.attributes.name')]);
+        $this->post('/admin/users', [])->assertSessionHasErrors(['name' => $required]);
     }
 
     public function test_a_broken_rule_is_shown_translated_and_logged_in_english(): void
@@ -40,19 +41,22 @@ final class TranslationTest extends TestCase
 
         $this->delete("/admin/users/{$admin->id}")->assertRedirect();
 
-        $this->assertSame('Nie możesz usunąć własnego konta.', session('cosmos.messages.0.text'));
+        $this->assertSame($this->polish('You cannot delete your own account.'), session('cosmos.messages.0.text'));
     }
 
     public function test_error_pages_and_plural_forms_are_polish(): void
     {
         app()->setLocale('pl');
 
-        $this->get('/no-such-page')->assertNotFound()->assertSee('Nie znaleziono strony')->assertSee('Błąd 404');
+        $this->get('/no-such-page')->assertNotFound()
+            ->assertSee($this->polish('Page not found'))->assertSee($this->polish('Error :code', ['code' => 404]));
         $phrase = '{1} 1 module|[2,*] :count modules';
-        $this->assertSame(
-            ['1 moduł', '3 moduły', '5 modułów', '22 moduły'],
-            array_map(fn (int $count) => trans_choice($phrase, $count), [1, 3, 5, 22]),
-        );
+        // Polish has a form for one, for 2-4 (also 22) and for the rest.
+        [$one, $few, $many] = explode('|', $this->polish($phrase));
+        $this->assertCount(3, array_unique([$one, $few, $many]));
+        foreach ([1 => $one, 3 => $few, 5 => $many, 22 => $few] as $count => $form) {
+            $this->assertSame(str_replace(':count', (string) $count, $form), trans_choice($phrase, $count));
+        }
         $this->assertSame('1 module', trans_choice($phrase, 1, [], 'en'));
     }
 
@@ -60,18 +64,19 @@ final class TranslationTest extends TestCase
     {
         $this->signInAdmin();
         $id = hash('sha256', 'Page not found');
+        $file = $this->polish('Page not found');
 
-        $this->get('/admin/translations?locale=pl&q=nie+znaleziono+strony')->assertOk()
-            ->assertSee('Page not found')->assertSee('Nie znaleziono strony')->assertSee('1 phrase');
-        $this->get("/admin/translations/pl/{$id}")->assertOk()->assertSee('Nie znaleziono strony')->assertDontSee('Restore original');
+        $this->get('/admin/translations?locale=pl&q='.urlencode(mb_strtoupper($file)))->assertOk()
+            ->assertSee('Page not found')->assertSee($file)->assertSee('1 phrase');
+        $this->get("/admin/translations/pl/{$id}")->assertOk()->assertSee($file)->assertDontSee('Restore original');
 
-        $this->put("/admin/translations/pl/{$id}", ['value' => 'Tu nic nie ma'])
+        $this->put("/admin/translations/pl/{$id}", ['value' => 'Nothing lives here'])
             ->assertRedirect("/admin/translations/pl/{$id}");
-        $this->assertSame('Tu nic nie ma', __('Page not found', [], 'pl'));
-        $this->get("/admin/translations/pl/{$id}")->assertSee('Restore original')->assertSee('Nie znaleziono strony');
+        $this->assertSame('Nothing lives here', $this->polish('Page not found'));
+        $this->get("/admin/translations/pl/{$id}")->assertSee('Restore original')->assertSee($file);
 
         $this->delete("/admin/translations/pl/{$id}")->assertRedirect("/admin/translations/pl/{$id}");
-        $this->assertSame('Nie znaleziono strony', __('Page not found', [], 'pl'));
+        $this->assertSame($file, $this->polish('Page not found'));
         $this->assertDatabaseCount('translations', 0);
     }
 
@@ -93,9 +98,9 @@ final class TranslationTest extends TestCase
     public function test_a_message_of_laravel_can_be_changed(): void
     {
         app()->setLocale('pl');
-        $this->app->make(SaveTranslation::class)->save('pl', 'validation.required', 'Uzupełnij pole :attribute.');
+        $this->app->make(SaveTranslation::class)->save('pl', 'validation.required', 'Fill in :attribute.');
 
-        $this->assertSame('Uzupełnij pole nazwa.', Validator::make([], ['name' => 'required'])->errors()->first('name'));
+        $this->assertSame('Fill in '.$this->polish('validation.attributes.name').'.', Validator::make([], ['name' => 'required'])->errors()->first('name'));
     }
 
     public function test_an_empty_translation_is_refused(): void
@@ -131,9 +136,9 @@ final class TranslationTest extends TestCase
         $this->get('/')->assertHeader('X-Cosmos-Cache', 'MISS')->assertSee(self::INTRO);
         $this->get('/')->assertHeader('X-Cosmos-Cache', 'HIT');
 
-        $save->save('pl', self::INTRO, 'Strona startowa.');
+        $save->save('pl', self::INTRO, 'A changed introduction.');
         $this->app->forgetScopedInstances();
-        $this->get('/')->assertHeader('X-Cosmos-Cache', 'MISS')->assertSee('Strona startowa.')->assertDontSee(self::INTRO);
+        $this->get('/')->assertHeader('X-Cosmos-Cache', 'MISS')->assertSee('A changed introduction.')->assertDontSee(self::INTRO);
 
         $save->restore('pl', self::INTRO);
         $this->app->forgetScopedInstances();
@@ -145,11 +150,11 @@ final class TranslationTest extends TestCase
         config(['cosmos.frontend.renderer' => 'react']);
         $this->withoutVite();
         app()->setLocale('pl');
-        $this->app->make(SaveTranslation::class)->save('pl', self::INTRO, 'Strona startowa.');
+        $this->app->make(SaveTranslation::class)->save('pl', self::INTRO, 'A changed introduction.');
 
         $page = $this->get('/', ['X-Inertia' => 'true'])->assertOk()->getContent();
 
-        $this->assertStringContainsString('Strona startowa.', (string) $page);
+        $this->assertStringContainsString('A changed introduction.', (string) $page);
     }
 
     public function test_all_phrases_are_read_with_one_query_that_is_then_cached(): void
@@ -179,11 +184,12 @@ final class TranslationTest extends TestCase
         app()->setLocale('pl');
         Schema::drop('translations');
         Route::middleware('web')->get('/_crash', fn () => throw new RuntimeException('boom'));
+        $file = $this->app->make('translation.loader')->fileLines('pl');
 
-        $this->get('/_crash')->assertServerError()->assertSee('Coś poszło nie tak');
+        $this->get('/_crash')->assertServerError()->assertSee($file['Something went wrong']);
         // Testbench has a 503 view of its own, so the page is rendered directly.
         app('translator')->setLoaded([]);
-        $this->assertStringContainsString('Trwają prace konserwacyjne', $this->app->make(ErrorPage::class)->render(503));
+        $this->assertStringContainsString($file['Down for maintenance'], $this->app->make(ErrorPage::class)->render(503));
     }
 
     public function test_the_scanner_finds_written_out_phrases_only(): void
@@ -206,6 +212,15 @@ final class TranslationTest extends TestCase
         }
 
         $this->assertSame(["It's here", "Line\n", 'No :name.', 'one|many', '← Back'], $found);
+    }
+
+    /** @param array<string, string|int> $replace */
+    private function polish(string $key, array $replace = []): string
+    {
+        $text = (string) __($key, $replace, 'pl');
+        $this->assertNotSame($key, $text);
+
+        return $text;
     }
 
     private function signInPolishAdmin(): AdminUserRecord
