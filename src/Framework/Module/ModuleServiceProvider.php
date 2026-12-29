@@ -12,6 +12,8 @@ use Illuminate\Support\ServiceProvider;
 
 final class ModuleServiceProvider extends ServiceProvider
 {
+    public const string CACHE_FILE = 'cache/cosmos-modules.php';
+
     public function register(): void
     {
         $this->app->singleton(ModuleState::class, fn ($app) => new ModuleState($app['config']['cosmos.modules_state']));
@@ -22,6 +24,8 @@ final class ModuleServiceProvider extends ServiceProvider
             ))),
             $app->make(ModuleState::class),
             packagePaths: ComposerModules::paths(),
+            // The console always reads the manifests, so an update is never hidden from migrate or route:cache.
+            cacheFile: $app->runningInConsole() ? null : $app->bootstrapPath(self::CACHE_FILE),
         ));
 
         $registry = $this->app->make(ModuleRegistry::class);

@@ -16,7 +16,7 @@ final class UpgradeCommand extends Command
 
     public function handle(): int
     {
-        foreach (['config:clear', 'route:clear', 'view:clear', 'event:clear'] as $command) {
+        foreach (['config:clear', 'route:clear', 'view:clear', 'event:clear', 'cosmos:module:clear'] as $command) {
             $this->callSilent($command);
         }
 

@@ -27,6 +27,8 @@ final class FrameworkServiceProvider extends ServiceProvider
     /** @var list<class-string> */
     private const array COMMANDS = [
         Console\ModuleStatusCommand::class,
+        Console\ModuleCacheCommand::class,
+        Console\ModuleClearCommand::class,
         Console\ModuleEnableCommand::class,
         Console\ModuleDisableCommand::class,
         Console\MakeModuleCommand::class,
@@ -81,6 +83,7 @@ final class FrameworkServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands(self::COMMANDS);
+            $this->optimizes(optimize: 'cosmos:module:cache', clear: 'cosmos:module:clear', key: 'cosmos-modules');
         }
     }
 
