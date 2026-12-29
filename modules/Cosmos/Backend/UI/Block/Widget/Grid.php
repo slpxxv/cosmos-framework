@@ -20,6 +20,12 @@ class Grid extends Template
 {
     private ?LengthAwarePaginator $rows = null;
 
+    /** @var array{GridDefinition, list<Column>}|null */
+    private ?array $columns = null;
+
+    /** @var array{GridDefinition, list<GridExtension>}|null */
+    private ?array $extensions = null;
+
     public function __construct(FileResolver $files, TemplateEngine $engine, private readonly Request $request)
     {
         parent::__construct($files, $engine);
@@ -38,10 +44,16 @@ class Grid extends Template
     /** @return list<Column> */
     public function getColumns(): array
     {
-        $columns = $this->getGrid()->columns();
+        $grid = $this->getGrid();
+        if ($this->columns !== null && $this->columns[0] === $grid) {
+            return $this->columns[1];
+        }
+
+        $columns = $grid->columns();
         foreach ($this->extensions() as $extension) {
             $columns = $extension->columns($columns);
         }
+        $this->columns = [$grid, $columns];
 
         return $columns;
     }
@@ -49,12 +61,18 @@ class Grid extends Template
     /** @return list<GridExtension> */
     private function extensions(): array
     {
+        $grid = $this->getGrid();
+        if ($this->extensions !== null && $this->extensions[0] === $grid) {
+            return $this->extensions[1];
+        }
+
         $extensions = [];
         foreach (app(ModuleRegistry::class)->collect('grids.php') as $grids) {
-            foreach ($grids[$this->getGrid()::class] ?? [] as $class) {
+            foreach ($grids[$grid::class] ?? [] as $class) {
                 $extensions[] = app($class);
             }
         }
+        $this->extensions = [$grid, $extensions];
 
         return $extensions;
     }

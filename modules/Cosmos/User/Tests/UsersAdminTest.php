@@ -7,6 +7,7 @@ namespace Cosmos\User\Tests;
 use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
 use Cosmos\User\Infrastructure\Persistence\RoleRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class UsersAdminTest extends TestCase
@@ -29,6 +30,19 @@ final class UsersAdminTest extends TestCase
         $this->get('/admin/users?q=zed')->assertOk()->assertSee('zed@example.com')->assertSee('1 record');
         $this->get('/admin/users?filter[email]=root')->assertOk()->assertDontSee('zed@example.com')->assertSee('1 record');
         $this->get('/admin/users?sort=password&dir=asc')->assertOk();
+    }
+
+    public function test_grid_loads_filter_options_once_per_request(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $this->createAdmin("user{$i}@example.com");
+        }
+        DB::enableQueryLog();
+
+        $this->get('/admin/users')->assertOk();
+
+        $options = array_filter(DB::getQueryLog(), fn (array $q) => preg_match('/^select "name", "id" from "admin_roles"/', $q['query']) === 1);
+        $this->assertCount(1, $options);
     }
 
     public function test_create_requires_current_password(): void
