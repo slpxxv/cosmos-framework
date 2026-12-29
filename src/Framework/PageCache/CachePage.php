@@ -80,7 +80,10 @@ final readonly class CachePage
 
     private function eligible(Request $request): bool
     {
+        $admin = trim((string) config('cosmos.admin_path'), '/');
+
         return $request->isMethod('GET')
+            && ($admin === '' || ! $request->is($admin, $admin.'/*'))
             && config('cosmos.page_cache.enabled')
             && $this->cache->isEnabled('page')
             && ! $request->cookies->has(self::BYPASS_COOKIE)

@@ -110,6 +110,23 @@ final class PageCacheTest extends TestCase
         $this->assertCount(1, $reads);
     }
 
+    public function test_admin_requests_do_not_look_up_the_page_cache(): void
+    {
+        config(['cache.default' => 'database']);
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        $this->forgetCache();
+
+        DB::enableQueryLog();
+        $this->get('/admin/login')->assertOk()->assertHeaderMissing('X-Cosmos-Cache');
+
+        $lookups = array_filter(DB::getQueryLog(), fn (array $q) => preg_match('/cosmos:page:\d+:[0-9a-f]{64}/', implode(' ', array_map(strval(...), $q['bindings']))) === 1);
+        $this->assertSame([], $lookups);
+    }
+
     private function forgetCache(): void
     {
         $this->app->forgetInstance(CacheManager::class);
