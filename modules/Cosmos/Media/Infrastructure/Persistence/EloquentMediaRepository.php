@@ -17,6 +17,16 @@ final class EloquentMediaRepository implements MediaRepository
         return $record ? $this->toDomain($record) : null;
     }
 
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, Media> keyed by ID; unknown IDs are left out
+     */
+    public function findMany(array $ids): array
+    {
+        return MediaRecord::query()->findMany($ids)
+            ->mapWithKeys(fn (MediaRecord $record) => [(int) $record->id => $this->toDomain($record)])->all();
+    }
+
     public function save(Media $media): Media
     {
         $record = $media->id !== null ? MediaRecord::query()->findOrFail($media->id) : new MediaRecord;

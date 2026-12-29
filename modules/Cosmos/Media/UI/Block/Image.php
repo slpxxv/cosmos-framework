@@ -32,7 +32,12 @@ final class Image extends Template
 
     protected function beforeToHtml(): void
     {
-        $media = $this->media->find((int) $this->getData('media_id'));
+        $id = (int) $this->getData('media_id');
+        // A caller that draws many images passes the file it has already read.
+        $media = $this->getData('media');
+        if (! $media instanceof Media || $media->id !== $id) {
+            $media = $this->media->find($id);
+        }
         $this->setData('image', $media?->isImage() ? $this->describe($media) : null);
     }
 

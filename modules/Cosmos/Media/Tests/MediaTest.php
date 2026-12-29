@@ -8,6 +8,8 @@ use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Media\Application\Service\UploadMedia;
 use Cosmos\Media\Domain\Exception\InvalidMedia;
 use Cosmos\Media\Domain\Repository\MediaStorage;
+use Cosmos\Media\Infrastructure\Persistence\EloquentMediaRepository;
+use Cosmos\Media\UI\Block\Image;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -96,5 +98,26 @@ final class MediaTest extends TestCase
         Storage::disk('public')->put($media->path, 'not an image');
 
         $this->get("/media-variant/{$media->id}/320")->assertRedirect(Storage::disk('public')->url($media->path));
+    }
+
+    public function test_many_files_are_read_in_one_query_and_the_image_block_uses_them(): void
+    {
+        $upload = $this->app->make(UploadMedia::class);
+        $ids = [];
+        foreach (['one.jpg', 'two.jpg'] as $name) {
+            $file = UploadedFile::fake()->image($name, 400, 300);
+            $ids[] = $upload->handle($file->getRealPath(), $name)->id;
+        }
+        DB::enableQueryLog();
+
+        $files = $this->app->make(EloquentMediaRepository::class)->findMany([...$ids, 999]);
+        $html = '';
+        foreach ($ids as $id) {
+            $html .= $this->app->make(Image::class)->setData(['media_id' => $id, 'media' => $files[$id]])->toHtml();
+        }
+
+        $this->assertSame($ids, array_keys($files));
+        $this->assertSame(2, substr_count($html, '<img'));
+        $this->assertCount(1, array_filter(DB::getQueryLog(), fn (array $q) => str_contains($q['query'], 'from "media"')));
     }
 }
