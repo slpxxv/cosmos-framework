@@ -1,0 +1,10 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "translations.list",
+                "template": "Cosmos_Translation::list"
+            }
+        ]
+    }
+}

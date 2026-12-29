@@ -13,6 +13,7 @@ const adminPages = [
     '/admin/roles/create',
     '/admin/system/cache',
     '/admin/system/modules',
+    '/admin/translations',
     '/admin/url-rewrites',
     '/admin/url-rewrites/create',
     '/admin/users',

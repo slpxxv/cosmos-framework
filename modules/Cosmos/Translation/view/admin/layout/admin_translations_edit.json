@@ -1,0 +1,32 @@
+{
+    "into": {
+        "page.actions": [
+            {
+                "block": "translation.back",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Back"}, "variant": "ghost"}
+            },
+            {
+                "block": "translation.reset",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {
+                    "label": {"$t": "Restore original"},
+                    "variant": "danger",
+                    "method": "DELETE",
+                    "confirm": {"$t": "Discard your text?"}
+                }
+            },
+            {
+                "block": "translation.save",
+                "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Button",
+                "args": {"label": {"$t": "Save"}, "variant": "primary", "form": "translation-form"}
+            }
+        ],
+        "content": [
+            {
+                "block": "translation.form",
+                "template": "Cosmos_Translation::form"
+            }
+        ]
+    }
+}

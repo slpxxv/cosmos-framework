@@ -1,0 +1,6 @@
+{
+    "name": "Cosmos_Translation",
+    "version": "1.0.0",
+    "description": "Translations edited in the administration, on top of the translation files.",
+    "sequence": ["Cosmos_Theme", "Cosmos_Backend", "Cosmos_Config", "Cosmos_Email", "Cosmos_User"]
+}
