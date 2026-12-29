@@ -1,0 +1,10 @@
+{
+    "SEO": "SEO",
+    "Canonical addresses": "Adresy kanoniczne",
+    "Add canonical links": "Dodawaj linki kanoniczne",
+    "Built from APP_URL.": "Budowane na podstawie APP_URL.",
+    "Sitemap": "Mapa witryny",
+    "Publish sitemap.xml": "Publikuj sitemap.xml",
+    "robots.txt": "robots.txt",
+    "The sitemap line is added automatically. A file public/robots.txt takes precedence.": "Wiersz z mapą witryny jest dodawany automatycznie. Plik public/robots.txt ma pierwszeństwo."
+}
