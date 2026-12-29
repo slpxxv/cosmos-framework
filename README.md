@@ -28,6 +28,18 @@ A view of the application, `resources/views/errors/{status}.blade.php`, comes be
 
 The pages for 500 and 503 have to show when something is broken, so keep their templates free of database queries, cache and built assets. Without a cache the default theme is used. A theme template that fails is replaced by the one of the framework. `php artisan down --render="errors::503"` renders the maintenance page in advance.
 
+## Translations
+
+The source language is English: a text is written in English and passed through `__()` or `trans_choice()` (`{"$t": "..."}` in a layout file). The framework ships Polish. The other languages of the *Language* setting show English until they are translated.
+
+- A module keeps its texts in `i18n/{locale}.json`, the application in `lang/{locale}.json`; the application wins.
+- The site language is *System → Settings → General → Locale*; an administrator can choose another one for the panel in the user form.
+- *System → Configuration → Translations* (permission `Cosmos_Translation::translations`) lists the phrases of a language, with a search and a filter of missing ones. A text saved there replaces the one of the files, also for the messages of Laravel such as `validation.required`, and *Restore original* removes it. Saving flushes the `translations` and `page` caches.
+- Saved texts are read with one query per language and request, then cached. When the database or the cache is down, error pages use the files.
+- The list finds phrases written out in modules, themes, `app/` and `resources/views`, and labels declared in `etc/`. A text put together at run time is not found.
+- A rule shown to the user is thrown as a `TranslatableException` with `because('Page :name exists.', ['name' => $name])`: the log keeps English, `Messages::exception()` shows it translated.
+- A React component has no translation helper: give it translated texts as props.
+
 ## Development
 
 ```bash
