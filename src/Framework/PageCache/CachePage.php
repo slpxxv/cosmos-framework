@@ -12,6 +12,7 @@ use Cosmos\Framework\View\Asset\ViteManifest;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -24,6 +25,11 @@ final readonly class CachePage
     public const string BYPASS_COOKIE = 'cosmos_nocache';
 
     private const string HEADER = 'X-Cosmos-Cache';
+
+    private const array TRACKING_PARAMETERS = [
+        'utm_*', 'gclid', 'gclsrc', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'msclkid', 'ttclid', 'twclid',
+        'yclid', 'li_fat_id', 'igshid', 'mc_cid', 'mc_eid', '_gl',
+    ];
 
     private const array STORED_HEADERS = ['Content-Type', 'Vary', 'X-Inertia'];
 
@@ -42,9 +48,12 @@ final readonly class CachePage
         $vary = new VaryCookie((string) config('app.key'));
         $lookup = $vary->decode($request->cookies->get(VaryCookie::NAME));
         $eligible = $this->eligible($request);
-        $key = $eligible ? $this->key($request, $lookup) : '';
+        $ignored = $eligible ? $this->ignoredParameters($request) : [];
+        $key = $eligible ? $this->key($request, $lookup, $ignored) : '';
 
-        if ($eligible && ($hit = $this->cache->get('page', $key)) !== null) {
+        $hit = $eligible ? $this->cache->get('page', $key) : null;
+        // An Inertia page carries its URL, which the client writes to the address bar.
+        if ($hit !== null && ($ignored === [] || ! str_contains((string) $hit['content'], 'data-page='))) {
             $stored = $hit['tags'] ?? [];
             $current = $this->cache->tagVersions(array_map(strval(...), array_keys($stored)));
             if ($current === $stored) {
@@ -61,7 +70,7 @@ final readonly class CachePage
 
         $segments = $this->segments->all($request);
 
-        if ($eligible && $this->storable($request, $response) && $segments === $lookup) {
+        if ($eligible && $this->storable($request, $response) && $segments === $lookup && ! $this->mentions($response, $ignored)) {
             $this->cache->put('page', $key, [
                 'content' => $response->getContent(),
                 'tags' => $this->tags->all(),
@@ -106,10 +115,48 @@ final readonly class CachePage
         return $token === null || ! str_contains((string) $response->getContent(), $token);
     }
 
-    /** @param array<string, string> $segments */
-    private function key(Request $request, array $segments): string
+    /**
+     * Query parameters of the request that do not change the page.
+     *
+     * @return array<string, mixed>
+     */
+    private function ignoredParameters(Request $request): array
     {
-        $query = $request->query->all();
+        if (config('cosmos.frontend.renderer') === 'react' || $request->headers->has('X-Inertia')) {
+            return [];
+        }
+        $patterns = (array) config('cosmos.page_cache.ignored_parameters', self::TRACKING_PARAMETERS);
+
+        return array_filter($request->query->all(), fn (int|string $name) => Str::is($patterns, (string) $name), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * A page that prints an ignored parameter belongs to one visitor and is not shared.
+     *
+     * @param  array<string, mixed>  $ignored
+     */
+    private function mentions(SymfonyResponse $response, array $ignored): bool
+    {
+        $content = (string) $response->getContent();
+        foreach ($ignored as $name => $value) {
+            if (preg_match('/(?<![a-z0-9_])'.preg_quote((string) $name, '/').'(?![a-z0-9_])/i', $content) === 1) {
+                return true;
+            }
+            if (is_string($value) && strlen($value) >= 8 && str_contains($content, $value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, string>  $segments
+     * @param  array<string, mixed>  $ignored
+     */
+    private function key(Request $request, array $segments, array $ignored): string
+    {
+        $query = array_diff_key($request->query->all(), $ignored);
         ksort($query);
 
         return hash('sha256', (string) json_encode([

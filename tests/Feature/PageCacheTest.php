@@ -127,6 +127,31 @@ final class PageCacheTest extends TestCase
         $this->assertSame([], $lookups);
     }
 
+    public function test_tracking_parameters_share_one_copy(): void
+    {
+        $this->get('/?utm_source=newsletter&fbclid=IwAR0123456789')->assertHeader('X-Cosmos-Cache', 'MISS');
+
+        $this->get('/')->assertHeader('X-Cosmos-Cache', 'HIT');
+        $this->get('/?gclid=abcdefgh12345')->assertHeader('X-Cosmos-Cache', 'HIT');
+        $this->get('/?utm_campaign=spring')->assertHeader('X-Cosmos-Cache', 'HIT');
+        $this->get('/?color=red&utm_source=x')->assertHeader('X-Cosmos-Cache', 'MISS');
+        $this->get('/?color=red')->assertHeader('X-Cosmos-Cache', 'HIT');
+    }
+
+    public function test_a_page_that_prints_a_tracking_parameter_is_not_shared(): void
+    {
+        Route::middleware('web')->get('/_echo', function (Request $request): string {
+            $request->attributes->set(CachePage::CACHEABLE, 60);
+
+            return 'Link: '.e($request->fullUrl());
+        });
+
+        $this->get('/_echo?utm_source=first')->assertHeaderMissing('X-Cosmos-Cache');
+        $this->get('/_echo?utm_source=second')->assertSee('utm_source=second')->assertHeaderMissing('X-Cosmos-Cache');
+        $this->get('/_echo')->assertHeader('X-Cosmos-Cache', 'MISS')->assertDontSee('utm_source');
+        $this->get('/_echo?utm_source=third')->assertHeader('X-Cosmos-Cache', 'HIT')->assertDontSee('utm_source');
+    }
+
     private function forgetCache(): void
     {
         $this->app->forgetInstance(CacheManager::class);
