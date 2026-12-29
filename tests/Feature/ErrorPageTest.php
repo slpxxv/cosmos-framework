@@ -25,18 +25,21 @@ final class ErrorPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $connection;
+
     private string $sandbox;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->connection = (string) config('database.default');
         $this->sandbox = sys_get_temp_dir().'/cosmos-errors-'.bin2hex(random_bytes(6));
     }
 
     protected function tearDown(): void
     {
         // The test transaction is rolled back on the working connection.
-        config(['database.default' => 'testing', 'session.driver' => 'array', 'cache.default' => 'array']);
+        config(['database.default' => $this->connection, 'session.driver' => 'array', 'cache.default' => 'array']);
         $this->app->maintenanceMode()->deactivate();
         $this->app['files']->deleteDirectory($this->sandbox);
         parent::tearDown();
