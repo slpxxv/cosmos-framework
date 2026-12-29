@@ -16,14 +16,20 @@ use Cosmos\Framework\Module\ModuleServiceProvider;
 use Cosmos\Framework\PageCache\CachePage;
 use Cosmos\Framework\Schedule\ModuleSchedule;
 use Cosmos\Framework\Segment\SegmentContext;
+use Cosmos\Framework\Translation\NoOverrides;
+use Cosmos\Framework\Translation\TranslationLoader;
+use Cosmos\Framework\Translation\TranslationOverrides;
 use Cosmos\Framework\View\ViewServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Middleware;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -56,6 +62,7 @@ final class FrameworkServiceProvider extends ServiceProvider
         $this->app->make(Router::class)->middlewareGroup('admin', []);
         // Here, not in boot(): the error pages must be found when booting the application fails.
         $this->registerErrorViews();
+        $this->registerTranslations();
 
         $this->app->singletonIf(ScopeConfig::class, StaticScopeConfig::class);
         $this->app->singletonIf(Authorization::class, AllowAll::class);
@@ -77,6 +84,7 @@ final class FrameworkServiceProvider extends ServiceProvider
     public function boot(Kernel $kernel, Router $router): void
     {
         $this->loadViewsFrom(__DIR__.'/Frontend/views', 'cosmos');
+        $this->forgetLoadedTranslations();
 
         if (config('cosmos.frontend.renderer') === 'react') {
             $router->pushMiddlewareToGroup('web', Middleware::class);
@@ -122,6 +130,24 @@ final class FrameworkServiceProvider extends ServiceProvider
 
                 return back(303)->withErrors(['form' => $message]);
             });
+        });
+    }
+
+    private function registerTranslations(): void
+    {
+        $this->app->singletonIf(TranslationOverrides::class, NoOverrides::class);
+        $this->app->extend('translation.loader', fn (Loader $loader, $app) => new TranslationLoader($loader, $app));
+        // A translator made before this provider holds the loader without the extension.
+        if ($this->app->resolved('translator')) {
+            $this->app->forgetInstance('translator');
+        }
+    }
+
+    /** A long-running process reads the texts again, so it sees what was saved in another one. */
+    private function forgetLoadedTranslations(): void
+    {
+        Event::listen([JobProcessing::class, 'Laravel\Octane\Events\RequestReceived'], function (): void {
+            $this->app->make('translator')->setLoaded([]);
         });
     }
 
