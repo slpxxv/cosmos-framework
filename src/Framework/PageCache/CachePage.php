@@ -44,8 +44,13 @@ final readonly class CachePage
         $eligible = $this->eligible($request);
         $key = $eligible ? $this->key($request, $lookup) : '';
 
-        if ($eligible && ($hit = $this->cache->get('page', $key)) !== null && $this->fresh($hit['tags'] ?? [])) {
-            return new Response($hit['content'], 200, [...$hit['headers'], 'Cache-Control' => 'no-cache, private', self::HEADER => 'HIT']);
+        if ($eligible && ($hit = $this->cache->get('page', $key)) !== null) {
+            $stored = $hit['tags'] ?? [];
+            $current = $this->cache->tagVersions(array_map(strval(...), array_keys($stored)));
+            if ($current === $stored) {
+                return new Response($hit['content'], 200, [...$hit['headers'], 'Cache-Control' => 'no-cache, private', self::HEADER => 'HIT']);
+            }
+            $this->tags->prime($current);
         }
 
         $response = $next($request);
@@ -71,18 +76,6 @@ final readonly class CachePage
         $this->writeCookies($request, $response, $vary, $segments);
 
         return $response;
-    }
-
-    /** @param array<string, string> $tags */
-    private function fresh(array $tags): bool
-    {
-        foreach ($tags as $tag => $version) {
-            if ($this->cache->tagVersion((string) $tag) !== $version) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private function eligible(Request $request): bool

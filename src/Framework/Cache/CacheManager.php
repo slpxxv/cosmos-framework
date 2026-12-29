@@ -103,6 +103,22 @@ final class CacheManager
         return (string) $this->store->get($this->tagKey($tag), '');
     }
 
+    /**
+     * @param  list<string>  $tags
+     * @return array<string, string>
+     */
+    public function tagVersions(array $tags): array
+    {
+        $found = $tags === [] ? [] : $this->store->many(array_map($this->tagKey(...), $tags));
+
+        $versions = [];
+        foreach ($tags as $tag) {
+            $versions[$tag] = (string) ($found[$this->tagKey($tag)] ?? '');
+        }
+
+        return $versions;
+    }
+
     private function tagKey(string $tag): string
     {
         return 'cosmos:tag:'.$tag;

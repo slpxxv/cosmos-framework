@@ -5,9 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Cosmos\Config\Application\Service\SaveSettings;
+use Cosmos\Framework\Cache\CacheManager;
+use Cosmos\Framework\PageCache\CachePage;
+use Cosmos\Framework\PageCache\PageTags;
 use Cosmos\Framework\PageCache\VaryCookie;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 final class PageCacheTest extends TestCase
@@ -48,6 +55,52 @@ final class PageCacheTest extends TestCase
 
         $forged = new VaryCookie('another-key')->encode(['wholesale' => '1'], time() + 60);
         $this->withUnencryptedCookie(VaryCookie::NAME, $forged)->get('/')->assertHeader('X-Cosmos-Cache', 'HIT');
+    }
+
+    public function test_tag_versions_are_read_in_one_query(): void
+    {
+        config(['cache.default' => 'database']);
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        Route::middleware('web')->get('/_tagged', function (PageTags $tags, Request $request): string {
+            $tags->add('a:1', 'a:2', 'a:3', 'a:4');
+            $request->attributes->set(CachePage::CACHEABLE, 60);
+
+            return 'tagged';
+        });
+        $this->forgetCache();
+
+        DB::enableQueryLog();
+        $this->get('/_tagged')->assertHeader('X-Cosmos-Cache', 'MISS');
+        $this->assertCount(1, $this->tagQueries());
+
+        DB::flushQueryLog();
+        $this->app->forgetScopedInstances();
+        $this->get('/_tagged')->assertHeader('X-Cosmos-Cache', 'HIT');
+        $this->assertCount(1, $this->tagQueries());
+
+        $this->app->make(CacheManager::class)->flushTags('a:3');
+        DB::flushQueryLog();
+        $this->app->forgetScopedInstances();
+        $this->get('/_tagged')->assertHeader('X-Cosmos-Cache', 'MISS');
+        $this->assertCount(1, $this->tagQueries());
+        $this->get('/_tagged')->assertHeader('X-Cosmos-Cache', 'HIT');
+    }
+
+    private function forgetCache(): void
+    {
+        $this->app->forgetInstance(CacheManager::class);
+        $this->app->forgetInstance('cache.store');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function tagQueries(): array
+    {
+        return array_values(array_filter(DB::getQueryLog(), fn (array $q) => str_starts_with($q['query'], 'select')
+            && str_contains(implode(' ', array_map(strval(...), $q['bindings'])), 'cosmos:tag:')));
     }
 
     protected function defineRoutes($router): void
