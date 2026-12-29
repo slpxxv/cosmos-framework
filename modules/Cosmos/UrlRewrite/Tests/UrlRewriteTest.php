@@ -7,8 +7,10 @@ namespace Cosmos\UrlRewrite\Tests;
 use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\UrlRewrite\Application\Service\UrlRewriter;
 use Cosmos\UrlRewrite\Domain\Exception\InvalidUrlRewrite;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 final class UrlRewriteTest extends TestCase
@@ -86,5 +88,26 @@ final class UrlRewriteTest extends TestCase
         $this->get('/old')->assertStatus(302)->assertRedirect('https://example.com/new');
         $this->delete('/admin/url-rewrites/'.DB::table('url_rewrites')->value('id'))->assertRedirect();
         $this->assertDatabaseCount('url_rewrites', 0);
+    }
+
+    public function test_visitors_without_a_session_leave_none_behind_on_missing_addresses(): void
+    {
+        config(['session.driver' => 'database']);
+        Schema::create('sessions', function (Blueprint $table): void {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity');
+        });
+        $this->app->make(UrlRewriter::class)->redirect('old-address', 'new-address');
+
+        $this->get('/no-such-page')->assertNotFound();
+        $this->get('/old-address')->assertRedirect('/new-address');
+        $this->assertSame(0, DB::table('sessions')->count());
+
+        $this->withCookie((string) config('session.cookie'), str_repeat('a', 40))->get('/no-such-page')->assertNotFound();
+        $this->assertSame(1, DB::table('sessions')->count());
     }
 }
