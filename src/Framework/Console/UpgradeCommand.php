@@ -29,6 +29,7 @@ final class UpgradeCommand extends Command
         }
 
         $this->call('cosmos:cache:flush');
+        $this->call('cosmos:cache:prune');
 
         if ($this->laravel->isProduction() || is_file(config('cosmos.static_path').'/deployed_version.txt')) {
             $this->call('cosmos:static:deploy');

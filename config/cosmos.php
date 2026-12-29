@@ -38,6 +38,7 @@ return [
         'widths' => [320, 640, 1024, 1600],
     ],
 
+    // Cron of a task by its ID, false to turn it off; "cosmos_cache_prune" is the daily cache cleanup.
     'schedule' => [],
 
     'settings' => [],

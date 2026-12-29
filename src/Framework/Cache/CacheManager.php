@@ -12,6 +12,9 @@ use InvalidArgumentException;
 
 final class CacheManager
 {
+    /** Entries left behind by a flush expire and can be pruned. */
+    private const int LIFETIME = 2_592_000;
+
     private const array CORE_TYPES = [
         'config' => ['label' => 'Configuration', 'description' => 'Merged system settings and module defaults.'],
         'layout' => ['label' => 'Layouts', 'description' => 'Merged layout files per handle and theme.'],
@@ -74,9 +77,15 @@ final class CacheManager
         }
 
         $value = $callback();
-        $this->store->forever($cacheKey, $value);
+        $this->store->put($cacheKey, $value, self::LIFETIME);
 
         return $value;
+    }
+
+    /** The start of every key of the current generation of a type. */
+    public function keyPrefix(string $type): string
+    {
+        return $this->key($type, '');
     }
 
     public function get(string $type, string $key): mixed
