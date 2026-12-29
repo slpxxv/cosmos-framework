@@ -7,6 +7,8 @@ namespace Tests\Feature;
 use Cosmos\Config\Application\Service\SaveSettings;
 use Cosmos\Framework\Frontend\ComponentLocator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 final class ReactRendererTest extends TestCase
@@ -44,6 +46,25 @@ final class ReactRendererTest extends TestCase
         $this->assertStringContainsString('Page not found', $response->json('props.tree.html'));
         $this->assertStringContainsString('--error-bg', $response->json('props.tree.html'));
         $this->assertSame('noindex, nofollow', $response->json('props.head.meta.robots'));
+    }
+
+    public function test_a_form_with_an_expired_session_keeps_its_page_and_shows_a_message(): void
+    {
+        Route::middleware('web')->post('/_form', fn () => throw new TokenMismatchException);
+
+        $this->from('/')->post('/_form', [], ['X-Inertia' => 'true'])
+            ->assertStatus(303)->assertRedirect('/')
+            ->assertSessionHasErrors(['form' => 'Your session expired. Send the form again.']);
+    }
+
+    public function test_a_rate_limited_form_keeps_its_page_but_a_visit_shows_the_error_page(): void
+    {
+        Route::middleware('web')->post('/_form', fn () => abort(429));
+        Route::middleware('web')->get('/_limited', fn () => abort(429));
+
+        $this->from('/')->post('/_form', [], ['X-Inertia' => 'true'])
+            ->assertStatus(303)->assertSessionHasErrors('form');
+        $this->get('/_limited', ['X-Inertia' => 'true'])->assertStatus(429);
     }
 
     public function test_a_first_visit_to_a_missing_page_needs_no_javascript_build(): void

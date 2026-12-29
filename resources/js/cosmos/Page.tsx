@@ -4,10 +4,11 @@ import { type Node, render } from './tree';
 
 export interface PageProps {
     tree: Node | null;
+    errors?: Record<string, string>;
     head: { title: string; canonical: string | null; meta: Record<string, string>; css: string[]; bodyClass: string };
 }
 
-export default function Page({ tree, head }: PageProps) {
+export default function Page({ tree, head, errors }: PageProps) {
     useEffect(() => {
         document.body.className = head.bodyClass;
         for (const href of head.css) {
@@ -29,6 +30,11 @@ export default function Page({ tree, head }: PageProps) {
                     <meta key={name} head-key={name} name={name} content={content} />
                 ))}
             </Head>
+            {errors?.form && (
+                <p className="form-notice" role="alert">
+                    {errors.form}
+                </p>
+            )}
             {tree && render(tree)}
         </>
     );
