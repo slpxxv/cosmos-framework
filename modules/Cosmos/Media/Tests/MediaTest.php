@@ -63,4 +63,38 @@ final class MediaTest extends TestCase
         $this->assertSame($storage->url($media), $storage->url($media, 777));
         $this->assertStringContainsString('/resized/640/', $storage->url($media, 640));
     }
+
+    public function test_a_missing_copy_is_made_by_its_own_request_not_while_rendering(): void
+    {
+        $upload = UploadedFile::fake()->image('old.jpg', 800, 600);
+        $media = $this->app->make(UploadMedia::class)->handle($upload->getRealPath(), 'old.jpg');
+        $disk = Storage::disk('public');
+        $disk->deleteDirectory('media/resized');
+        $storage = $this->app->make(MediaStorage::class);
+
+        $url = $storage->url($media, 320);
+        $this->assertSame("http://localhost/media-variant/{$media->id}/320", $url);
+        $this->assertSame([], $disk->allFiles('media/resized'));
+
+        $version = $this->app->make(CacheManager::class)->tagVersion("media:{$media->id}");
+        $response = $this->get($url)->assertRedirect()->assertHeader('Cache-Control', 'max-age=3600, public');
+        $this->assertSame([], $response->headers->getCookies());
+        $this->assertCount(1, $disk->allFiles('media/resized/320'));
+        $this->assertStringContainsString('/resized/320/', (string) $response->headers->get('Location'));
+        $this->assertNotSame($version, $this->app->make(CacheManager::class)->tagVersion("media:{$media->id}"));
+        $this->assertSame($response->headers->get('Location'), $storage->url($media, 320));
+
+        $this->get("/media-variant/{$media->id}/777")->assertNotFound();
+        $this->get('/media-variant/999/320')->assertNotFound();
+    }
+
+    public function test_a_damaged_original_is_served_as_it_is(): void
+    {
+        $upload = UploadedFile::fake()->image('broken.jpg', 800, 600);
+        $media = $this->app->make(UploadMedia::class)->handle($upload->getRealPath(), 'broken.jpg');
+        Storage::disk('public')->deleteDirectory('media/resized');
+        Storage::disk('public')->put($media->path, 'not an image');
+
+        $this->get("/media-variant/{$media->id}/320")->assertRedirect(Storage::disk('public')->url($media->path));
+    }
 }
