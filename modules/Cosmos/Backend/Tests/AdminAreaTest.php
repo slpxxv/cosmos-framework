@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Cosmos\Backend\Tests;
 
+use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\User\Application\Service\SaveRole;
 use Cosmos\User\Infrastructure\Persistence\AdminUserRecord;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 final class AdminAreaTest extends TestCase
@@ -86,5 +90,25 @@ final class AdminAreaTest extends TestCase
             ->assertOk()
             ->assertSee(route('admin.cache.index'), false)
             ->assertSee(route('admin.modules.index'), false);
+    }
+
+    public function test_the_menu_is_built_once_per_request(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        config(['cache.default' => 'database']);
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        $this->app->forgetInstance(CacheManager::class);
+        $this->app->forgetInstance('cache.store');
+        DB::enableQueryLog();
+
+        $this->get('/admin/users')->assertOk();
+
+        $reads = array_filter(DB::getQueryLog(), fn (array $q) => str_starts_with($q['query'], 'select')
+            && str_contains(implode(' ', array_map(strval(...), $q['bindings'])), 'structure:1:admin_menu'));
+        $this->assertCount(1, $reads);
     }
 }

@@ -22,6 +22,8 @@ final class MenuBuilder
     /** @return array<string, MenuItem> */
     public function tree(?string $activeId = null): array
     {
+        // The menu and the breadcrumbs get builders of their own; the tree is the same for one request.
+        $this->tree ??= request()->attributes->get(self::class);
         if ($this->tree === null) {
             $declared = $this->cache->remember('structure', 'admin_menu', function (): array {
                 $merged = [];
@@ -32,6 +34,7 @@ final class MenuBuilder
                 return $merged;
             });
             $this->tree = $this->build($declared);
+            request()->attributes->set(self::class, $this->tree);
         }
 
         if ($activeId !== null) {
