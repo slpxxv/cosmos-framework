@@ -90,6 +90,26 @@ final class PageCacheTest extends TestCase
         $this->get('/_tagged')->assertHeader('X-Cosmos-Cache', 'HIT');
     }
 
+    public function test_generations_of_core_types_are_read_together(): void
+    {
+        config(['cache.default' => 'database']);
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        $this->forgetCache();
+        $cache = $this->app->make(CacheManager::class);
+
+        DB::enableQueryLog();
+        foreach (['config', 'layout', 'structure', 'page'] as $type) {
+            $cache->get($type, 'key');
+        }
+
+        $reads = array_filter(DB::getQueryLog(), fn (array $q) => str_contains(implode(' ', array_map(strval(...), $q['bindings'])), ':generation'));
+        $this->assertCount(1, $reads);
+    }
+
     private function forgetCache(): void
     {
         $this->app->forgetInstance(CacheManager::class);

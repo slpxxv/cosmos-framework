@@ -173,7 +173,21 @@ final class CacheManager
 
     private function generation(string $type): int
     {
-        return $this->generations[$type] ??= (int) $this->store->get($this->generationKey($type), 1);
+        if (isset($this->generations[$type])) {
+            return $this->generations[$type];
+        }
+
+        if (! isset(self::CORE_TYPES[$type])) {
+            return $this->generations[$type] = (int) $this->store->get($this->generationKey($type), 1);
+        }
+
+        $types = array_keys(array_diff_key(self::CORE_TYPES, $this->generations));
+        $found = $this->store->many(array_map($this->generationKey(...), $types));
+        foreach ($types as $core) {
+            $this->generations[$core] = (int) ($found[$this->generationKey($core)] ?? 1);
+        }
+
+        return $this->generations[$type];
     }
 
     private function generationKey(string $type): string
