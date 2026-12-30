@@ -55,7 +55,7 @@ final readonly class UrlRewriter
                 return $this->rewrites->save($new);
             }
 
-            $current = $this->rewrites->find($id) ?? throw new InvalidUrlRewrite('Rewrite not found.');
+            $current = $this->rewrites->find($id) ?? throw InvalidUrlRewrite::because('Rewrite not found.');
             $this->purge($current->path());
             $current->moveTo($path);
             $current->redirectTo($to, $status);
@@ -109,12 +109,12 @@ final readonly class UrlRewriter
     private function claim(string $path, ?int $ownId): void
     {
         if ($this->reserved->isReserved($path)) {
-            throw new InvalidUrlRewrite(sprintf('"/%s" is already used by the application.', $path));
+            throw InvalidUrlRewrite::because('"/:path" is already used by the application.', ['path' => (string) $path]);
         }
         $holder = $this->rewrites->findByPath($path);
         if ($holder !== null && $holder->id !== $ownId) {
             if (! $holder->isRedirect()) {
-                throw new InvalidUrlRewrite(sprintf('"/%s" is already taken.', $path));
+                throw InvalidUrlRewrite::because('"/:path" is already taken.', ['path' => (string) $path]);
             }
             $this->rewrites->delete($holder->id);
         }

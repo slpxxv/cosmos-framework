@@ -28,17 +28,17 @@ final readonly class UploadMedia
     public function handle(string $sourceFile, string $originalName, string $alt = ''): Media
     {
         $mime = (string) new \finfo(FILEINFO_MIME_TYPE)->file($sourceFile);
-        $extension = self::TYPES[$mime] ?? throw new InvalidMedia('Only JPEG, PNG, WebP, GIF and PDF files can be uploaded.');
+        $extension = self::TYPES[$mime] ?? throw InvalidMedia::because('Only JPEG, PNG, WebP, GIF and PDF files can be uploaded.');
         $size = (int) filesize($sourceFile);
         if ($size > (int) config('cosmos.media.max_bytes')) {
-            throw new InvalidMedia('The file is too large.');
+            throw InvalidMedia::because('The file is too large.');
         }
 
         $width = $height = null;
         if (str_starts_with($mime, 'image/')) {
-            [$width, $height] = getimagesize($sourceFile) ?: throw new InvalidMedia('The image is damaged.');
+            [$width, $height] = getimagesize($sourceFile) ?: throw InvalidMedia::because('The image is damaged.');
             if ($width * $height > self::MAX_PIXELS) {
-                throw new InvalidMedia('The image has too many pixels (limit: 36 megapixels).');
+                throw InvalidMedia::because('The image has too many pixels (limit: 36 megapixels).');
             }
         }
 

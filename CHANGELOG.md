@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (unreleased)
 
-Before updating: run `php artisan cosmos:upgrade` (new database indexes), then `php artisan optimize` in production. Pruning needs the Laravel scheduler (`schedule:run`).
+Before updating: run `php artisan cosmos:upgrade` (new database indexes and the `translations` table), then `php artisan optimize` in production. Pruning needs the Laravel scheduler (`schedule:run`).
 
 - Admin grids build their columns once per request instead of once per row.
 - The page cache reads tag versions in one query, and the generations of the core cache types in one query. Admin paths no longer look up the page cache.
@@ -15,6 +15,14 @@ Before updating: run `php artisan cosmos:upgrade` (new database indexes), then `
 - Settings are saved with one read and one write.
 - The admin menu is built once per request.
 - A visitor without a session who gets "not found" or a redirect from URL rewrites no longer leaves a stored session.
+- Own pages for errors 403, 404, 419, 429, 500 and 503 on the storefront and in the administration: standalone, `noindex`, in the colours of the theme, overridable by a theme or by `resources/views/errors`. The 500 and 503 pages need no database, cache or built assets. A message passed to `abort()` is not printed on them.
+- With the React renderer, an error during an Inertia visit is shown as a page of the application, not in a dialog.
+- With the React renderer, a form sent after the session expired or over the rate limit leads back to its page with the message in `errors.form`, instead of replacing the page.
+- Admin sign-in, password and e-mail template forms show validation errors under the fields.
+- A visitor without a session who gets one of these pages leaves no stored session, and a server error reads no visitor segments or private data.
+- Polish translation of the administration, the error pages, the e-mails and the validation messages of Laravel.
+- New module `Cosmos_Translation`: *System → Configuration → Translations* changes the text of any phrase in any language, over the translation files. It has its own permission and a new cache type, `translations`.
+- Messages of broken rules (users, roles, URL rewrites, media, e-mail templates) and the names of cache types are translated. The exceptions of these rules extend `TranslatableException`; create them with `because()`.
 
 ## 0.1.1 (2026-12-26)
 

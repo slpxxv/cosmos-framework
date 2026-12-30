@@ -52,7 +52,7 @@ final readonly class RolesController
         try {
             $delete->handle($role->id, (int) $request->user('admin')->getAuthIdentifier());
         } catch (DomainException $e) {
-            $this->messages->error($e->getMessage());
+            $this->messages->exception($e);
 
             return back();
         }
@@ -85,7 +85,7 @@ final readonly class RolesController
         try {
             $saved = $save->handle($role?->id, $data['name'], $data['access'] === 'all', $data['resources'] ?? [], (int) $request->user('admin')->getAuthIdentifier());
         } catch (DomainException $e) {
-            $this->messages->error($e->getMessage());
+            $this->messages->exception($e);
 
             return back()->withInput($request->except('current_password'));
         }

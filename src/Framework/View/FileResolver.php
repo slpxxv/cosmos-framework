@@ -28,6 +28,11 @@ final class FileResolver
         return $this->resolve('templates', $file, 'Template');
     }
 
+    public function findTemplate(string $id): ?string
+    {
+        return $this->firstExisting($this->candidates('templates', $id.self::TEMPLATE_EXTENSION));
+    }
+
     public function staticFile(string $id): string
     {
         return $this->resolve('web', $id, 'Static file');

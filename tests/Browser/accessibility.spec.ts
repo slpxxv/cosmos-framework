@@ -13,15 +13,16 @@ const adminPages = [
     '/admin/roles/create',
     '/admin/system/cache',
     '/admin/system/modules',
+    '/admin/translations',
     '/admin/url-rewrites',
     '/admin/url-rewrites/create',
     '/admin/users',
     '/admin/users/create',
 ];
 
-async function expectAccessible(page: Page, path: string): Promise<void> {
+async function expectAccessible(page: Page, path: string, status = 200): Promise<void> {
     const response = await page.goto(path);
-    expect(response?.status()).toBe(200);
+    expect(response?.status()).toBe(status);
     expect(new URL(page.url()).pathname).toBe(path);
 
     const { violations } = await new AxeBuilder({ page })
@@ -38,6 +39,10 @@ async function expectAccessible(page: Page, path: string): Promise<void> {
 
 for (const path of publicPages) {
     test(`${path} meets WCAG 2.2 AA`, ({ page }) => expectAccessible(page, path));
+}
+
+for (const path of ['/no-such-page', '/admin/no-such-page']) {
+    test(`error page of ${path} meets WCAG 2.2 AA`, ({ page }) => expectAccessible(page, path, 404));
 }
 
 test.describe('admin', () => {

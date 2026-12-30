@@ -7,15 +7,21 @@
                 <span class="message__text">{{ session('status') }}</span>
             </div>
         @endif
-        @if ($errors->any())
-            <div class="message message--error" role="alert">
-                <span class="message__text">{{ $errors->first() }}</span>
-            </div>
-        @endif
         <label class="field">
             <span class="field__label">{{ __('Email') }}</span>
-            <input class="input" type="email" name="email" autocomplete="username" required autofocus />
+            <input
+                class="input @error('email') is-invalid @enderror"
+                type="email"
+                name="email"
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                autocomplete="username"
+                required
+                autofocus
+            />
         </label>
+        @error('email')
+            <span class="field__error" id="email-error" role="alert">{{ $message }}</span>
+        @enderror
         <div class="login__row">
             <a href="{{ route('admin.login') }}">{{ __('Back to sign in') }}</a>
             <button type="submit" class="btn btn--primary">{{ __('Send the link') }}</button>

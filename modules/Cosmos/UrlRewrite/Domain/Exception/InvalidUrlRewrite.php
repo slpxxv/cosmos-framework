@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\UrlRewrite\Domain\Exception;
 
-use DomainException;
+use Cosmos\Framework\Translation\TranslatableException;
 
-final class InvalidUrlRewrite extends DomainException {}
+final class InvalidUrlRewrite extends TranslatableException {}

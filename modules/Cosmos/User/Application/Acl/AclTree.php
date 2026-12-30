@@ -9,8 +9,8 @@ use Cosmos\Framework\Module\ModuleRegistry;
 
 final class AclTree
 {
-    /** @var array<string, AclNode>|null */
-    private ?array $roots = null;
+    /** @var array<string, array<string, AclNode>> by locale: the labels are translated */
+    private array $roots = [];
 
     public function __construct(
         private readonly ModuleRegistry $modules,
@@ -20,7 +20,8 @@ final class AclTree
     /** @return array<string, AclNode> */
     public function roots(): array
     {
-        if ($this->roots === null) {
+        $locale = app()->getLocale();
+        if (! isset($this->roots[$locale])) {
             $raw = $this->cache->remember('structure', 'acl', function (): array {
                 $merged = [];
                 foreach ($this->modules->collect('acl.php') as $declaration) {
@@ -29,10 +30,10 @@ final class AclTree
 
                 return $merged;
             });
-            $this->roots = $this->build($raw);
+            $this->roots[$locale] = $this->build($raw);
         }
 
-        return $this->roots;
+        return $this->roots[$locale];
     }
 
     /** @return list<string> */

@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace Cosmos\User\Domain\Exception;
 
-use DomainException;
+use Cosmos\Framework\Translation\TranslatableException;
 
-final class InvalidRole extends DomainException {}
+final class InvalidRole extends TranslatableException {}

@@ -19,6 +19,7 @@ final class CacheManager
         'config' => ['label' => 'Configuration', 'description' => 'Merged system settings and module defaults.'],
         'layout' => ['label' => 'Layouts', 'description' => 'Merged layout files per handle and theme.'],
         'structure' => ['label' => 'Module declarations', 'description' => 'Menus, ACL resources and settings structure collected from modules.'],
+        'translations' => ['label' => 'Translations', 'description' => 'Texts changed in the administration.'],
         'page' => ['label' => 'Full page', 'description' => 'Rendered storefront pages, one copy per customer segment.'],
     ];
 
@@ -140,7 +141,7 @@ final class CacheManager
 
     public function flush(string ...$types): void
     {
-        if (array_intersect($types, ['config', 'layout', 'structure']) !== []) {
+        if (array_intersect($types, ['config', 'layout', 'structure', 'translations']) !== []) {
             $types = array_values(array_unique([...$types, 'page']));
         }
 

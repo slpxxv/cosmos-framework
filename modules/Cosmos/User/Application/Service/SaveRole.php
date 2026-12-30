@@ -27,10 +27,10 @@ final readonly class SaveRole
     {
         $existing = $this->roles->findByName(trim($name));
         if ($existing !== null && $existing->id !== $id) {
-            throw new InvalidRole(sprintf('A role named "%s" already exists.', $name));
+            throw InvalidRole::because('A role named ":name" already exists.', ['name' => $name]);
         }
 
-        $role = $id === null ? new Role(null, $name) : ($this->roles->find($id) ?? throw new InvalidRole('Role not found.'));
+        $role = $id === null ? new Role(null, $name) : ($this->roles->find($id) ?? throw InvalidRole::because('Role not found.'));
         if ($id !== null) {
             $this->ceiling->assertCovers($actingUserId, $role);
         }
@@ -38,7 +38,7 @@ final readonly class SaveRole
 
         if ($id !== null && $role->grantsAll() && ! $allResources
             && $this->roles->countUsers($id) > 0 && $this->users->countActiveSuperusers(exceptRoleId: $id) === 0) {
-            throw new UserRuleViolation('At least one active user must keep a role with all resources.');
+            throw UserRuleViolation::because('At least one active user must keep a role with all resources.');
         }
 
         $role->grant($allResources, array_values(array_intersect($resources, $this->acl->ids())));

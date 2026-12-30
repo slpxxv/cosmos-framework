@@ -49,7 +49,7 @@ final class AdminUser
     {
         $name = trim($name);
         if ($name === '') {
-            throw new InvalidAdminUser('Name is required.');
+            throw InvalidAdminUser::because('Name is required.');
         }
         $this->name = $name;
     }
@@ -58,7 +58,7 @@ final class AdminUser
     {
         $email = mb_strtolower(trim($email));
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new InvalidAdminUser(sprintf('"%s" is not a valid email address.', $email));
+            throw InvalidAdminUser::because('":email" is not a valid email address.', ['email' => $email]);
         }
         $this->email = $email;
     }

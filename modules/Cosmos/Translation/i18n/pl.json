@@ -1,0 +1,15 @@
+{
+    "A translation needs a text of up to :count characters.": "Tłumaczenie wymaga tekstu o długości do :count znaków.",
+    "Edit translation": "Edycja tłumaczenia",
+    "Keep the words starting with a colon, for example :name; they are replaced with values. Plural forms are separated by |.": "Zachowaj słowa zaczynające się od dwukropka, np. :name — w ich miejsce wstawiane są wartości. Formy liczby mnogiej oddziela znak |.",
+    "Missing": "Brak",
+    "Missing only": "Tylko brakujące",
+    "Panel": "Panel",
+    "Phrase": "Fraza",
+    "Source": "Źródło",
+    "Text of the file": "Tekst z pliku",
+    "The text of the translation file is used again.": "Ponownie używany jest tekst z pliku tłumaczeń.",
+    "Translation": "Tłumaczenie",
+    "Translation was saved.": "Tłumaczenie zostało zapisane.",
+    "{1} 1 phrase|[0,*] :count phrases": ":count fraza|:count frazy|:count fraz"
+}

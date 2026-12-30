@@ -1,0 +1,11 @@
+@import url("https://fonts.bunny.net/css?family=ibm-plex-sans:400,500&display=swap");
+
+:root {
+    --error-bg: #f6f5f2;
+    --error-fg: #1a1b1f;
+    --error-muted: #686b73;
+    --error-line: #cdc9c0;
+    --error-accent: #0f7d72;
+    --error-accent-fg: #fff;
+    --error-font: "IBM Plex Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
+}

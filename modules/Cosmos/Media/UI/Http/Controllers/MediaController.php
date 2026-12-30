@@ -11,6 +11,7 @@ use Cosmos\Framework\View\Layout\Layout;
 use Cosmos\Framework\View\Result\Page;
 use Cosmos\Media\Application\Service\ManageMedia;
 use Cosmos\Media\Application\Service\UploadMedia;
+use Cosmos\Media\Domain\Exception\InvalidMedia;
 use Cosmos\Media\Domain\Repository\MediaRepository;
 use Cosmos\Media\Domain\Repository\MediaStorage;
 use Cosmos\Media\UI\Form\MediaForm;
@@ -39,7 +40,7 @@ final readonly class MediaController
                 $upload->handle($file->getRealPath(), $file->getClientOriginalName());
                 $added++;
             } catch (DomainException $e) {
-                $this->messages->error($file->getClientOriginalName().': '.$e->getMessage());
+                $this->messages->error($file->getClientOriginalName().': '.($e instanceof InvalidMedia ? $e->translated() : $e->getMessage()));
             }
         }
         if ($added > 0) {
@@ -66,7 +67,7 @@ final readonly class MediaController
         try {
             $forms->submit($form, $media, $request->all());
         } catch (DomainException $e) {
-            $this->messages->error($e->getMessage());
+            $this->messages->exception($e);
 
             return back()->withInput();
         }

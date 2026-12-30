@@ -1,0 +1,11 @@
+{
+    "Design": "Wygląd",
+    "Themes": "Motywy",
+    "Themes are read from themes/<area>/<Vendor>/<name>/theme.json.": "Motywy są odczytywane z plików themes/<area>/<Vendor>/<name>/theme.json.",
+    "Storefront theme": "Motyw sklepu",
+    "Admin theme": "Motyw panelu",
+    "HTML head": "Nagłówek HTML",
+    "Default page title": "Domyślny tytuł strony",
+    "Title prefix": "Przedrostek tytułu",
+    "Title suffix": "Przyrostek tytułu"
+}

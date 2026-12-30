@@ -27,7 +27,7 @@ final class Role
     {
         $name = trim($name);
         if ($name === '' || mb_strlen($name) > 64) {
-            throw new InvalidRole('Role name must be 1–64 characters long.');
+            throw InvalidRole::because('Role name must be 1–64 characters long.');
         }
         $this->name = $name;
     }

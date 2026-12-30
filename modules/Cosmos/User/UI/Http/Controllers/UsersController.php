@@ -57,7 +57,7 @@ final readonly class UsersController
         try {
             $delete->handle($user->id, (int) $request->user('admin')->getAuthIdentifier());
         } catch (DomainException $e) {
-            $this->messages->error($e->getMessage());
+            $this->messages->exception($e);
 
             return back();
         }
@@ -108,7 +108,7 @@ final readonly class UsersController
                 locale: $data['locale'] ?? null,
             ), (int) $request->user('admin')->getAuthIdentifier());
         } catch (DomainException $e) {
-            $this->messages->error($e->getMessage());
+            $this->messages->exception($e);
 
             return back()->withInput($request->except('password', 'password_confirmation', 'current_password'));
         }

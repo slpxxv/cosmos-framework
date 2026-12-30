@@ -60,7 +60,7 @@ final readonly class EmailTemplatesController
         try {
             $this->overrides->save(EmailOverride::write($this->definition($code), $data['subject'], $data['body']));
         } catch (DomainException $e) {
-            $this->messages->error($e->getMessage());
+            $this->messages->exception($e);
 
             return back()->withInput();
         }

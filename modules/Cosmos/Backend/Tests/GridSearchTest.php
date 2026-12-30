@@ -18,7 +18,7 @@ final class GridSearchTest extends TestCase
     public function test_search_ignores_case_and_treats_wildcards_literally(string $query): void
     {
         $this->signInAdmin();
-        $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Anna_Nowak', 'anna@example.com', 1, true, 'password123'));
+        $this->app->make(SaveAdminUser::class)->handle(new AdminUserData(null, 'Anna_Newton', 'anna@example.com', 1, true, 'password123'));
 
         $this->get('/admin/users?'.$query)->assertOk()->assertSee('anna@example.com');
     }

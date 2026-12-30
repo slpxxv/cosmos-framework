@@ -16,28 +16,36 @@
         @csrf
         <h1 class="login__title">{{ __('Sign in') }}</h1>
 
-        @if ($errors->any())
-            <div class="message message--error" role="alert">
-                <span class="message__text">{{ $errors->first() }}</span>
-            </div>
-        @endif
-
         <label class="field">
             <span class="field__label">{{ __('Email') }}</span>
             <input
-                class="input"
+                class="input @error('email') is-invalid @enderror"
                 type="email"
                 name="email"
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
                 value="{{ old('email') }}"
                 autocomplete="username"
                 required
                 autofocus
             />
         </label>
+        @error('email')
+            <span class="field__error" id="email-error" role="alert">{{ $message }}</span>
+        @enderror
         <label class="field">
             <span class="field__label">{{ __('Password') }}</span>
-            <input class="input" type="password" name="password" autocomplete="current-password" required />
+            <input
+                class="input @error('password') is-invalid @enderror"
+                type="password"
+                name="password"
+                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                autocomplete="current-password"
+                required
+            />
         </label>
+        @error('password')
+            <span class="field__error" id="password-error" role="alert">{{ $message }}</span>
+        @enderror
         <div class="login__row">
             <label class="check"><input type="checkbox" name="remember" value="1" /> <span>{{ __('Keep me signed in') }}</span></label>
             <button type="submit" class="btn btn--primary">{{ __('Sign in') }}</button>

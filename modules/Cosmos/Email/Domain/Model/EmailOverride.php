@@ -21,17 +21,17 @@ final readonly class EmailOverride
         $subject = trim($subject);
         $body = trim(str_replace("\r", '', $body));
         if ($subject === '' || mb_strlen($subject) > 191 || $body === '') {
-            throw new InvalidEmailTemplate('An e-mail needs a subject of up to 191 characters and a text.');
+            throw InvalidEmailTemplate::because('An e-mail needs a subject of up to 191 characters and a text.');
         }
 
         preg_match_all(self::PLACEHOLDER, $subject.' '.$body, $used);
         $known = [...$definition->variables, 'site_name'];
         if (($unknown = array_diff($used[1], $known)) !== []) {
-            throw new InvalidEmailTemplate(sprintf('Unknown placeholder: %s. Available: %s.', implode(', ', $unknown), implode(', ', $known)));
+            throw InvalidEmailTemplate::because('Unknown placeholder: :unknown. Available: :available.', ['unknown' => implode(', ', $unknown), 'available' => implode(', ', $known)]);
         }
         preg_match_all(self::PLACEHOLDER, $body, $inBody);
         if (($missing = array_diff($definition->required, $inBody[1])) !== []) {
-            throw new InvalidEmailTemplate(sprintf('The text must contain {{ %s }}.', implode(' }}, {{ ', $missing)));
+            throw InvalidEmailTemplate::because('The text must contain :placeholders.', ['placeholders' => '{{ '.implode(' }}, {{ ', $missing).' }}']);
         }
 
         return new self($definition->code, $subject, $body);
