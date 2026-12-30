@@ -131,26 +131,7 @@
     outline-offset: 2px;
 }
 
-/* The bar of unsaved changes spans the column of the form and never covers its last field */
-.page-main:has(.settings) {
-    padding-bottom: 64px;
-}
-.unsaved {
-    right: 28px;
-    left: calc(var(--nav-width) + 28px);
-    max-width: calc(var(--page-width) - 56px);
-    translate: none;
-    transform: none;
-}
-.unsaved__text {
-    margin-right: auto;
-}
 @media (max-width: 960px) {
-    .unsaved {
-        right: 12px;
-        left: 12px;
-        bottom: 12px;
-    }
     .setting__state {
         flex-basis: 100%;
         text-align: left;

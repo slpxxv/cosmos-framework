@@ -937,21 +937,23 @@ select[multiple].select {
     text-align: center;
 }
 
+/* Docked under the column of the page, and never covers its last field */
+.page-main:has([data-unsaved-guard]) {
+    padding-bottom: 64px;
+}
 .unsaved {
     position: fixed;
-    left: calc(50% + var(--nav-width) / 2);
-    bottom: 22px;
+    right: 0;
+    bottom: 0;
+    left: var(--nav-width);
     z-index: 50;
-    transform: translateX(-50%);
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 10px;
-    padding: 12px 20px;
-    border-radius: var(--radius-lg);
+    padding: 8px 20px;
     background: var(--ink);
     color: #f1f1f3;
-    box-shadow: var(--overlay-shadow);
 }
 .unsaved__dot {
     width: 8px;
@@ -960,7 +962,7 @@ select[multiple].select {
     background: #e0a526;
 }
 .unsaved__text {
-    margin-right: 10px;
+    margin-right: auto;
 }
 
 .page-bare {
@@ -1424,9 +1426,5 @@ select[multiple].select {
     .form-row > :first-child {
         flex-basis: 100%;
         max-width: none;
-    }
-    .unsaved {
-        left: 50%;
-        width: calc(100% - 24px);
     }
 }
