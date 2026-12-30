@@ -21,7 +21,10 @@ final class Breadcrumbs extends Template
     {
         $crumbs = [];
         foreach ($this->menu->trail($this->pageData('active_menu')) as $item) {
-            $crumbs[] = ['label' => $item->title, 'url' => $item->url()];
+            // The section and the pages; the captions of the second column are not places
+            if ($item->parent === null || $item->route !== null) {
+                $crumbs[] = ['label' => $item->title, 'url' => $item->url()];
+            }
         }
 
         $title = $this->getLayout()->head()->title;

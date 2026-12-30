@@ -1,38 +1,46 @@
-<nav class="sidenav" aria-label="{{ __('Main') }}">
-    @foreach ($block->getItems() as $item)
-        @if ($item->hasChildren())
-            <details class="sidenav__section" @if ($item->active) open @endif>
-                <summary class="sidenav__item{{ $item->active ? ' is-active' : '' }}">
-                    <svg class="sidenav__icon" aria-hidden="true"><use href="#i-{{ $item->icon ?? 'box' }}" /></svg>
-                    <span class="sidenav__label">{{ $item->title }}</span>
-                    <svg class="sidenav__chevron" aria-hidden="true"><use href="#i-caret" /></svg>
-                </summary>
-                <div class="sidenav__sub">
-                    @foreach ($block->getGroups($item) as $group)
-                        @if ($group['title'])
-                            <span class="sidenav__caption">{{ $group['title'] }}</span>
-                        @endif
-                        @foreach ($group['items'] as $link)
-                            <a
-                                class="sidenav__link{{ $link->active ? ' is-active' : '' }}"
-                                href="{{ $link->url() }}"
-                                data-palette="{{ $item->title }}{{ $group['title'] ? ' / '.$group['title'] : '' }}"
-                                @if ($link->active) aria-current="page" @endif
-                            >{{ $link->title }}</a>
-                        @endforeach
+<nav class="menu" aria-label="{{ __('Main') }}">
+    @foreach ($block->getSections() as $section)
+        @php(['item' => $item, 'url' => $url, 'groups' => $groups] = $section)
+        <div class="menu__section{{ $item->active ? ' is-active is-open' : '' }}">
+            <a
+                class="menu__root"
+                href="{{ $url }}"
+                @if ($groups === []) data-palette="" @endif
+                @if ($item->active) aria-current="{{ $groups === [] ? 'page' : 'true' }}" @endif
+            >
+                <svg class="menu__icon" aria-hidden="true"><use href="#i-{{ $item->icon ?? 'box' }}" /></svg>
+                <span>{{ $item->title }}</span>
+            </a>
+            @if ($groups !== [])
+                <button
+                    type="button"
+                    class="menu__toggle"
+                    aria-expanded="{{ $item->active ? 'true' : 'false' }}"
+                    aria-controls="menu-panel-{{ $loop->index }}"
+                >
+                    <svg class="menu__icon" aria-hidden="true"><use href="#i-{{ $item->icon ?? 'box' }}" /></svg>
+                    <span>{{ $item->title }}</span>
+                    <svg class="menu__chevron" aria-hidden="true"><use href="#i-caret" /></svg>
+                </button>
+                <div class="menu__panel" id="menu-panel-{{ $loop->index }}">
+                    <span class="menu__heading">{{ $item->title }}</span>
+                    @foreach ($groups as $group)
+                        <div class="menu__group">
+                            @if ($group['title'])
+                                <span class="menu__caption">{{ $group['title'] }}</span>
+                            @endif
+                            @foreach ($group['items'] as $link)
+                                <a
+                                    class="menu__link{{ $link->active ? ' is-active' : '' }}"
+                                    href="{{ $link->url() }}"
+                                    data-palette="{{ $item->title }}{{ $group['title'] ? ' / '.$group['title'] : '' }}"
+                                    @if ($link->active) aria-current="page" @endif
+                                >{{ $link->title }}</a>
+                            @endforeach
+                        </div>
                     @endforeach
                 </div>
-            </details>
-        @else
-            <a
-                class="sidenav__item{{ $item->active ? ' is-active' : '' }}"
-                href="{{ $item->url() }}"
-                data-palette=""
-                @if ($item->active) aria-current="page" @endif
-            >
-                <svg class="sidenav__icon" aria-hidden="true"><use href="#i-{{ $item->icon ?? 'box' }}" /></svg>
-                <span class="sidenav__label">{{ $item->title }}</span>
-            </a>
-        @endif
+            @endif
+        </div>
     @endforeach
 </nav>

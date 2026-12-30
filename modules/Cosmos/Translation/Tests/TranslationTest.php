@@ -29,7 +29,7 @@ final class TranslationTest extends TestCase
         $this->signInPolishAdmin();
 
         $this->get('/admin/users/create')->assertOk()
-            ->assertSee($this->polish('New user'))->assertSee($this->polish('Interface language'))->assertSee($this->polish('Permissions'))
+            ->assertSee($this->polish('New user'))->assertSee($this->polish('Interface language'))->assertSee($this->polish('Access'))
             ->assertSee('<html lang="pl">', false);
         $required = $this->polish('validation.required', ['attribute' => $this->polish('validation.attributes.name')]);
         $this->post('/admin/users', [])->assertSessionHasErrors(['name' => $required]);

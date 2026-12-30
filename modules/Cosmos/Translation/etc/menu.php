@@ -3,8 +3,8 @@
 return [
     'Cosmos_Translation::translations' => [
         'title' => 'Translations',
-        'parent' => 'Cosmos_Backend::system_configuration',
+        'parent' => 'Cosmos_Backend::settings_site',
         'route' => 'admin.translations.index',
-        'sort' => 60,
+        'sort' => 10,
     ],
 ];
