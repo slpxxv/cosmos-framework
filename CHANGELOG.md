@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30)
 
 Before updating: run `php artisan cosmos:upgrade` (new database indexes and the `translations` table), then `php artisan optimize` in production. Pruning needs the Laravel scheduler (`schedule:run`).
 
