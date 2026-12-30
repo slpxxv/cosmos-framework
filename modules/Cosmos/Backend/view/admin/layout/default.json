@@ -18,14 +18,18 @@
         "navigation.menu": [
             {"block": "menu", "class": "Cosmos\\Backend\\UI\\Block\\Menu", "template": "Cosmos_Backend::page/menu"}
         ],
-        "navigation.bottom": [
-            {"block": "account", "class": "Cosmos\\Backend\\UI\\Block\\UserMenu", "template": "Cosmos_Backend::page/account"}
-        ],
         "topbar.start": [
             {"block": "breadcrumbs", "class": "Cosmos\\Backend\\UI\\Block\\Breadcrumbs", "template": "Cosmos_Backend::page/breadcrumbs"}
         ],
         "topbar.end": [
-            {"block": "search", "template": "Cosmos_Backend::page/search"}
+            {"block": "search", "template": "Cosmos_Backend::page/search"},
+            {"block": "site.link", "template": "Cosmos_Backend::page/site-link"},
+            {
+                "block": "account",
+                "class": "Cosmos\\Backend\\UI\\Block\\UserMenu",
+                "template": "Cosmos_Backend::page/account",
+                "args": {"site_name": {"$config": "general/site/name"}}
+            }
         ],
         "page.title.container": [
             {"block": "page.title", "class": "Cosmos\\Backend\\UI\\Block\\PageTitle", "template": "Cosmos_Backend::page/title"}
