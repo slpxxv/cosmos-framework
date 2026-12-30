@@ -1,0 +1,6 @@
+{
+    "name": "Acme_Legacy",
+    "version": "1.0.0",
+    "description": "Menu items as modules written for 0.1 declare them, and one with its own section.",
+    "sequence": ["Cosmos_Backend", "Cosmos_Media"]
+}

@@ -5,8 +5,10 @@
             <ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)" />
         </svg>
     </span>
-    <span class="workspace__text">
-        <span class="workspace__name">{{ $site_name }}</span>
-        <span class="workspace__env">{{ app()->environment() }}</span>
-    </span>
+    <span class="workspace__name">{{ $site_name }}</span>
 </a>
+<button type="button" class="menu-button" aria-expanded="false" aria-controls="shell-nav" data-menu-button>
+    <span class="visually-hidden">{{ __('Menu') }}</span>
+    <svg class="menu-button__open" aria-hidden="true"><use href="#i-menu" /></svg>
+    <svg class="menu-button__close" aria-hidden="true"><use href="#i-close" /></svg>
+</button>

@@ -1,5 +1,5 @@
 {
-    "description": "Admin shell: navigation sidebar (workspace, menu, account) and the page (topbar with breadcrumbs and search, heading with title and page.actions, messages, main).",
+    "description": "Admin shell: navigation (workspace, two-level menu) and the page (topbar with breadcrumbs, search, site link and account, heading with title and page.actions, messages, main).",
     "structure": [
         {
             "container": "root",

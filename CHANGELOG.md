@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30)
 
 Before updating: run `php artisan cosmos:upgrade` (new database indexes and the `translations` table), then `php artisan optimize` in production. Pruning needs the Laravel scheduler (`schedule:run`).
 
@@ -18,11 +18,16 @@ Before updating: run `php artisan cosmos:upgrade` (new database indexes and the 
 - Own pages for errors 403, 404, 419, 429, 500 and 503 on the storefront and in the administration: standalone, `noindex`, in the colours of the theme, overridable by a theme or by `resources/views/errors`. The 500 and 503 pages need no database, cache or built assets. A message passed to `abort()` is not printed on them.
 - With the React renderer, an error during an Inertia visit is shown as a page of the application, not in a dialog.
 - With the React renderer, a form sent after the session expired or over the rate limit leads back to its page with the message in `errors.form`, instead of replacing the page.
+- The administration is denser and plainer: compact tables with column lines, small radii, the title and actions of a page stay in sight, unsaved changes are docked at the bottom, and Ctrl/⌘ S saves the form.
 - Admin sign-in, password and e-mail template forms show validation errors under the fields.
 - A visitor without a session who gets one of these pages leaves no stored session, and a server error reads no visitor segments or private data.
 - Polish translation of the administration, the error pages, the e-mails and the validation messages of Laravel.
 - New module `Cosmos_Translation`: *System → Configuration → Translations* changes the text of any phrase in any language, over the translation files. It has its own permission and a new cache type, `translations`.
 - Messages of broken rules (users, roles, URL rewrites, media, e-mail templates) and the names of cache types are translated. The exceptions of these rules extend `TranslatableException`; create them with `because()`.
+- New layout of the administration: a rail of sections with a column of their pages, a top bar with breadcrumbs, search, a link to the site and the account menu, and one drawer with both levels on phones. Lists, forms and settings are restyled.
+- The menu is regrouped. Users and roles are under *Access*; the settings sections, translations, URL rewrites (shown as *Redirects* in Polish) and e-mail templates under *Settings*; cache and modules under *System*. Items that modules put under `Cosmos_Backend::system_configuration`, `system_tools`, `system_permissions` or `Cosmos_Media::content` are still shown. Those under `system_configuration` and `system_permissions` no longer need the *System* permission, only their own.
+- Settings sections are pages of the menu, without tabs. The bar with *Discard* and *Save* replaces the *Save settings* button of the page and stays after a validation error. A theme that overrides the settings templates has to follow; `Cosmos_Config::tabs` and `Cosmos\Config\UI\Block\Tabs` are removed, and `Cosmos\Backend\UI\Block\Menu::getItems()` and `getGroups()` are replaced by `getSections()`.
+- New `MenuProvider` and `route_parameters` in `etc/menu.php`.
 
 ## 0.1.1 (2026-12-26)
 

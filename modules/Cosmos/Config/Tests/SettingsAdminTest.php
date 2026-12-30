@@ -21,7 +21,8 @@ final class SettingsAdminTest extends TestCase
             ->assertOk()
             ->assertSee('general/site/name')
             ->assertSee('Design')
-            ->assertSee('form="config-form"', false);
+            ->assertSee('data-unsaved-bar', false)
+            ->assertSee(route('admin.config.edit', 'design'), false);
     }
 
     public function test_save_and_inherit(): void

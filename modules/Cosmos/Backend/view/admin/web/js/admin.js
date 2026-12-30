@@ -3,11 +3,37 @@
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
     const changed = () => document.dispatchEvent(new Event('cosmos:sync'));
 
-    const topbar = $('.topbar');
-    if (topbar) {
-        const onScroll = () => topbar.classList.toggle('is-scrolled', window.scrollY > 4);
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
+    // A table wider than the screen is scrolled with the keyboard too
+    const syncScrollable = () =>
+        $$('.grid__scroll').forEach((area) => {
+            if (area.scrollWidth > area.clientWidth) area.tabIndex = 0;
+            else area.removeAttribute('tabindex');
+        });
+    window.addEventListener('resize', syncScrollable);
+    syncScrollable();
+
+    const menuButton = $('[data-menu-button]');
+    if (menuButton) {
+        const shell = $('.shell');
+        const narrow = window.matchMedia('(max-width: 960px)');
+        const setMenu = (open) => {
+            shell.classList.toggle('is-menu-open', open);
+            $('.shell__page', shell).inert = open;
+            menuButton.setAttribute('aria-expanded', String(open));
+        };
+        menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !shell.classList.contains('is-menu-open')) return;
+            setMenu(false);
+            menuButton.focus();
+        });
+        narrow.addEventListener('change', () => setMenu(false));
+        $$('.menu__toggle').forEach((toggle) => {
+            toggle.addEventListener('click', () => {
+                const open = toggle.closest('.menu__section').classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', String(open));
+            });
+        });
     }
 
     document.addEventListener('click', (event) => {
@@ -154,7 +180,9 @@
         const snapshot = () => new URLSearchParams(new FormData(form)).toString();
         let initial = snapshot();
         let submitting = false;
-        const dirty = () => !submitting && snapshot() !== initial;
+        // A form sent back with errors holds values that were never saved
+        const pending = form.hasAttribute('data-unsaved-pending');
+        const dirty = () => !submitting && (pending || snapshot() !== initial);
         const update = () => {
             if (bar) bar.hidden = !dirty();
         };
@@ -167,14 +195,32 @@
         });
         $('[data-unsaved-save]', bar)?.addEventListener('click', () => form.requestSubmit());
         $('[data-unsaved-discard]', bar)?.addEventListener('click', () => {
+            if (pending) {
+                submitting = true;
+                window.location.replace(window.location.href);
+                return;
+            }
             form.reset();
             changed();
             initial = snapshot();
             update();
         });
+        update();
         window.addEventListener('beforeunload', (event) => {
             if (dirty()) event.preventDefault();
         });
+    });
+
+    // Ctrl/⌘ S saves the form of the page, with the save button of the heading when it has one
+    document.addEventListener('keydown', (event) => {
+        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return;
+        const form = $('form[data-unsaved-guard]');
+        if (!form) return;
+        event.preventDefault();
+        if (event.repeat || $('dialog[open]')) return;
+        const button = $(`.heading__actions button[type="submit"][form="${form.id}"]:not([name])`);
+        if (button) button.click();
+        else form.requestSubmit();
     });
 
     document.addEventListener('click', (event) => {

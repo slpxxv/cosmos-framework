@@ -33,7 +33,7 @@ final class MenuBuilder
 
                 return $merged;
             });
-            $this->tree = $this->build($declared);
+            $this->tree = $this->build($this->expand($declared));
             request()->attributes->set(self::class, $this->tree);
         }
 
@@ -42,6 +42,40 @@ final class MenuBuilder
         }
 
         return $this->tree;
+    }
+
+    /**
+     * Replaces every item that names a MenuProvider with the items of that provider. They take its place:
+     * same parent and sort, and whatever was declared under it moves up beside them.
+     *
+     * @param  array<string, array<string, mixed>>  $declared
+     * @return array<string, array<string, mixed>>
+     */
+    private function expand(array $declared): array
+    {
+        $expanded = $replaced = [];
+        foreach ($declared as $id => $item) {
+            if (! isset($item['provider'])) {
+                $expanded[$id] = $item;
+
+                continue;
+            }
+            $replaced[$id] = $item['parent'] ?? null;
+            $acl = array_key_exists('acl', $item) ? $item['acl'] : $id;
+            if (($item['disabled'] ?? false) === true || ($acl !== null && ! $this->authorization->isAllowed($acl))) {
+                continue;
+            }
+            foreach (app($item['provider'])->items() as $key => $child) {
+                $expanded["{$id}.{$key}"] = [...$child, 'parent' => $item['parent'] ?? null, 'sort' => $item['sort'] ?? 0];
+            }
+        }
+        foreach ($expanded as &$item) {
+            if (array_key_exists($item['parent'] ?? '', $replaced)) {
+                $item['parent'] = $replaced[$item['parent']];
+            }
+        }
+
+        return $expanded;
     }
 
     /**
@@ -59,6 +93,7 @@ final class MenuBuilder
                 id: $id,
                 title: (string) __($item['title'] ?? $id),
                 route: $item['route'] ?? null,
+                routeParameters: $item['route_parameters'] ?? [],
                 icon: $item['icon'] ?? null,
                 sort: (int) ($item['sort'] ?? 0),
                 acl: array_key_exists('acl', $item) ? $item['acl'] : $id,
