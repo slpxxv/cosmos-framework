@@ -11,6 +11,7 @@ final class MenuItem
 
     public bool $active = false;
 
+    /** @param array<string, mixed> $routeParameters */
     public function __construct(
         public readonly string $id,
         public readonly string $title,
@@ -19,11 +20,12 @@ final class MenuItem
         public readonly int $sort = 0,
         public readonly ?string $acl = null,
         public readonly ?string $parent = null,
+        public readonly array $routeParameters = [],
     ) {}
 
     public function url(): ?string
     {
-        return $this->route !== null ? route($this->route) : null;
+        return $this->route !== null ? route($this->route, $this->routeParameters) : null;
     }
 
     public function hasChildren(): bool
