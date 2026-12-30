@@ -28,7 +28,7 @@
     --rail-width: 68px;
     --subnav-width: 188px;
     --nav-width: var(--rail-width);
-    --page-width: 1440px;
+    --page-width: none;
     --topbar-height: 45px;
     --rail-text: #b9bbc1;
     --rail-hover: #34363c;
@@ -1186,8 +1186,7 @@ select[multiple].select {
     border-top: 1px solid var(--line);
 }
 .form-row > :first-child {
-    flex: 1 1 220px;
-    max-width: 320px;
+    flex: 0 0 240px;
 }
 .form-row > label,
 .form-row > .form-row__label {
@@ -1199,9 +1198,8 @@ select[multiple].select {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    flex: 2 1 320px;
+    flex: 1 1 320px;
     min-width: 0;
-    max-width: 620px;
 }
 .form-row__control p {
     margin: 0;
