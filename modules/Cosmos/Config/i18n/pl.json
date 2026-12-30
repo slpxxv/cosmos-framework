@@ -2,6 +2,7 @@
     "Custom": "Własne",
     "Default": "Domyślne",
     "Nothing to save – no setting changed.": "Nie ma czego zapisać – żadne ustawienie się nie zmieniło.",
+    "Save settings": "Zapisz ustawienia",
     "The selected :attribute is invalid.": "Wybrana wartość pola :attribute jest nieprawidłowa.",
     "Use the value provided by modules": "Użyj wartości z modułów",
     "Values marked \"Default\" come from the modules and change with them.": "Wartości oznaczone jako „Domyślne” pochodzą z modułów i zmieniają się razem z nimi.",
