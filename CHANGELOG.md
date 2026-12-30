@@ -23,6 +23,10 @@ Before updating: run `php artisan cosmos:upgrade` (new database indexes and the 
 - Polish translation of the administration, the error pages, the e-mails and the validation messages of Laravel.
 - New module `Cosmos_Translation`: *System → Configuration → Translations* changes the text of any phrase in any language, over the translation files. It has its own permission and a new cache type, `translations`.
 - Messages of broken rules (users, roles, URL rewrites, media, e-mail templates) and the names of cache types are translated. The exceptions of these rules extend `TranslatableException`; create them with `because()`.
+- New layout of the administration: a rail of sections with a column of their pages, a top bar with breadcrumbs, search, a link to the site and the account menu, and one drawer with both levels on phones. Lists, forms and settings are restyled.
+- The menu is regrouped. Users and roles are under *Access*; the settings sections, translations, URL rewrites (shown as *Redirects* in Polish) and e-mail templates under *Settings*; cache and modules under *System*. Items that modules put under `Cosmos_Backend::system_configuration`, `system_tools`, `system_permissions` or `Cosmos_Media::content` are still shown. Those under `system_configuration` and `system_permissions` no longer need the *System* permission, only their own.
+- Settings sections are pages of the menu, without tabs. The bar with *Discard* and *Save* replaces the *Save settings* button of the page and stays after a validation error. A theme that overrides the settings templates has to follow; `Cosmos_Config::tabs` and `Cosmos\Config\UI\Block\Tabs` are removed, and `Cosmos\Backend\UI\Block\Menu::getItems()` and `getGroups()` are replaced by `getSections()`.
+- New `MenuProvider` and `route_parameters` in `etc/menu.php`.
 
 ## 0.1.1 (2026-12-26)
 
