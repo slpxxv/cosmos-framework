@@ -49,6 +49,14 @@ test('the bar of the settings appears after a change and saves it', async ({ pag
     await expect(bar).toBeHidden();
 });
 
+test('Ctrl+S saves the form of the page', async ({ page }) => {
+    await page.goto('/admin/users/create');
+    await page.locator('#name').press('ControlOrMeta+s');
+
+    await expect(page.locator('.field__error').first()).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/users\/create$/);
+});
+
 test('the account button shows who is signed in', async ({ page }) => {
     await page.goto('/admin/dashboard');
 

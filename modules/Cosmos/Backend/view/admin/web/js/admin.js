@@ -211,6 +211,18 @@
         });
     });
 
+    // Ctrl/⌘ S saves the form of the page, with the save button of the heading when it has one
+    document.addEventListener('keydown', (event) => {
+        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return;
+        const form = $('form[data-unsaved-guard]');
+        if (!form) return;
+        event.preventDefault();
+        if (event.repeat || $('dialog[open]')) return;
+        const button = $(`.heading__actions button[type="submit"][form="${form.id}"]:not([name])`);
+        if (button) button.click();
+        else form.requestSubmit();
+    });
+
     document.addEventListener('click', (event) => {
         const row = event.target.closest('tr[data-href]');
         if (row && !event.target.closest('a, button, input, select, label')) window.location = row.dataset.href;
